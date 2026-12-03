@@ -484,3 +484,11 @@ $RECYCLE.BIN/
 /GNN-EduGuard/App_Data/attendance-sessions.json*
 /GNN-EduGuard/App_Data/assignment-grades.json*
 /GNN-EduGuard/App_Data/student-roster.json*
+
+# Python virtual environments, test caches, temporary files & local ChromaDB index
+.venv/
+**/.venv/
+.pytest_cache/
+**/.pytest_cache/
+.tmp/
+ai-service/data/chroma_db/

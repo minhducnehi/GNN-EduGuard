@@ -163,9 +163,7 @@ namespace GNN_EduGuard.Services
                 storedHash = account == null ? DummyHash : CachedHashes!.GetValueOrDefault(account.Username, DummyHash);
             }
 
-            PasswordVerificationResult result;
-            try { result = Hasher.VerifyHashedPassword(account?.Username ?? "unknown", storedHash, password); }
-            catch (FormatException) { return null; }
+            var result = VerifyPasswordForAccount(account, storedHash, password);
             if (result == PasswordVerificationResult.Failed || account == null || (!AllowDemoPasswords && password == "123456"))
                 return null;
 
@@ -210,6 +208,76 @@ namespace GNN_EduGuard.Services
                     .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                     .ToHashSet(StringComparer.OrdinalIgnoreCase).SetEquals(account.AssignedClasses) &&
                 principal.FindFirst("CredentialVersion")?.Value == CredentialVersion(account.Username);
+        }
+
+        private static PasswordVerificationResult VerifyPasswordForAccount(AppUserAccount? account, string storedHash, string password)
+        {
+            var username = account?.Username ?? "unknown";
+            PasswordVerificationResult result;
+            try { result = Hasher.VerifyHashedPassword(username, storedHash, password); }
+            catch (FormatException) { return PasswordVerificationResult.Failed; }
+
+            if (result == PasswordVerificationResult.Failed &&
+                account != null &&
+                string.Equals(account.Role, "Student", StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(password, account.Username, StringComparison.OrdinalIgnoreCase))
+            {
+                foreach (var variant in new[] { password.ToUpperInvariant(), password.ToLowerInvariant() })
+                {
+                    if (variant == password) continue;
+                    try
+                    {
+                        var fallback = Hasher.VerifyHashedPassword(username, storedHash, variant);
+                        if (fallback != PasswordVerificationResult.Failed)
+                            return fallback;
+                    }
+                    catch (FormatException) { return PasswordVerificationResult.Failed; }
+                }
+            }
+
+            return result;
+        }
+
+        public static AppUserAccount ChangeOwnPassword(string? username, string? currentPassword, string? newPassword)
+        {
+            if (string.IsNullOrWhiteSpace(username) || username.Length > 80)
+                throw new InvalidDataException("Không tìm thấy tài khoản.");
+            if (string.IsNullOrWhiteSpace(currentPassword) || currentPassword.Length > 128)
+                throw new InvalidDataException("Mật khẩu hiện tại không đúng.");
+            if (!AccountSecurity.IsStrongPassword(newPassword))
+                throw new InvalidDataException("Mật khẩu mới cần 12–128 ký tự và ít nhất 6 ký tự khác nhau.");
+
+            var normalized = username.Trim();
+            AppUserAccount? account;
+            string storedHash;
+            lock (Gate)
+            {
+                EnsureLoadedUnsafe();
+                account = CachedAccounts!.FirstOrDefault(a =>
+                    string.Equals(a.Username, normalized, StringComparison.OrdinalIgnoreCase));
+                storedHash = account == null ? DummyHash : CachedHashes!.GetValueOrDefault(account.Username, DummyHash);
+            }
+
+            var verified = VerifyPasswordForAccount(account, storedHash, currentPassword);
+            if (verified == PasswordVerificationResult.Failed || account == null || (!AllowDemoPasswords && currentPassword == "123456"))
+                throw new InvalidDataException("Mật khẩu hiện tại không đúng.");
+
+            if (string.Equals(newPassword, currentPassword, StringComparison.Ordinal) ||
+                string.Equals(newPassword!.Trim(), account.Username, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("Mật khẩu mới không được trùng với mật khẩu hiện tại hoặc tên đăng nhập.");
+
+            var hash = Hasher.HashPassword(account.Username, newPassword!);
+            lock (Gate)
+            {
+                EnsureLoadedUnsafe();
+                using var db = CreateDb();
+                var entity = db.UserAccounts.Single(a => a.Username == account.Username);
+                entity.PasswordHash = hash;
+                db.SaveChanges();
+                CachedHashes![account.Username] = hash;
+                LoginAttempts.Succeeded(account.Username);
+                return CachedAccounts!.First(a => string.Equals(a.Username, account.Username, StringComparison.OrdinalIgnoreCase));
+            }
         }
 
         public static void SetPassword(string username, string password)
@@ -360,23 +428,29 @@ namespace GNN_EduGuard.Services
                      !account.AssignedClasses.Contains(clean, StringComparer.OrdinalIgnoreCase)))
                     throw new UnauthorizedAccessException("Bạn chỉ được xóa lớp mình phụ trách.");
 
-                using var db = CreateDb();
-                using var transaction = db.Database.BeginTransaction();
-                var classroom = db.ClassRooms.FirstOrDefault(c => c.ClassName.ToUpper() == clean.ToUpper());
-                if (classroom == null)
-                    throw new InvalidDataException("Lớp học không còn tồn tại.");
-                var canonical = classroom.ClassName;
-                if (db.Students.Any(s => s.ClassName == canonical))
-                    throw new InvalidDataException("Lớp đang có sinh viên nên chưa thể xóa.");
-                if (db.AttendanceSessions.Any(s => s.ClassName == canonical) ||
-                    db.Assignments.Any(g => g.ClassName == canonical))
-                    throw new InvalidDataException("Lớp còn dữ liệu điểm danh hoặc điểm kiểm tra nên chưa thể xóa.");
+                using var strategyDb = CreateDb();
+                var strategy = strategyDb.Database.CreateExecutionStrategy();
+                var canonical = strategy.Execute(() =>
+                {
+                    using var db = CreateDb();
+                    using var transaction = db.Database.BeginTransaction();
+                    var classroom = db.ClassRooms.FirstOrDefault(c => c.ClassName.ToUpper() == clean.ToUpper());
+                    if (classroom == null)
+                        throw new InvalidDataException("Lớp học không còn tồn tại.");
+                    var canonicalName = classroom.ClassName;
+                    if (db.Students.Any(s => s.ClassName == canonicalName))
+                        throw new InvalidDataException("Lớp đang có sinh viên nên chưa thể xóa.");
+                    if (db.AttendanceSessions.Any(s => s.ClassName == canonicalName) ||
+                        db.Assignments.Any(g => g.ClassName == canonicalName))
+                        throw new InvalidDataException("Lớp còn dữ liệu điểm danh hoặc điểm kiểm tra nên chưa thể xóa.");
 
-                db.AdvisorClasses.RemoveRange(db.AdvisorClasses.Where(a => a.ClassName == canonical));
-                db.SaveChanges();
-                db.ClassRooms.Remove(classroom);
-                db.SaveChanges();
-                transaction.Commit();
+                    db.AdvisorClasses.RemoveRange(db.AdvisorClasses.Where(a => a.ClassName == canonicalName));
+                    db.SaveChanges();
+                    db.ClassRooms.Remove(classroom);
+                    db.SaveChanges();
+                    transaction.Commit();
+                    return canonicalName;
+                });
 
                 CachedClasses!.RemoveAll(c => string.Equals(c, canonical, StringComparison.OrdinalIgnoreCase));
                 for (var i = 0; i < CachedAccounts!.Count; i++)
@@ -592,8 +666,9 @@ namespace GNN_EduGuard.Services
                 {
                     Parallel.ForEach(missing, sv =>
                     {
-                        var uname = sv.StudentCode.Trim().ToLowerInvariant();
-                        newHashes[uname] = Hasher.HashPassword(uname, AllowDemoPasswords ? "123456" : AccountSecurity.UnusableRandomPassword());
+                        var defaultPassword = sv.StudentCode.Trim();
+                        var uname = defaultPassword.ToLowerInvariant();
+                        newHashes[uname] = Hasher.HashPassword(uname, defaultPassword);
                     });
                 }
 

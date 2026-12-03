@@ -203,9 +203,12 @@ namespace GNN_EduGuard.Services
                 }
 
                 var skipped = entries.Count - newStudents.Count - updatedStudents.Count;
+                var accountNote = newStudents.Count > 0
+                    ? " Tài khoản mặc định (tên đăng nhập và mật khẩu là MSSV) đã được tạo tự động."
+                    : string.Empty;
                 return updatedStudents.Count > 0
-                    ? $"Đã thêm {newStudents.Count} sinh viên, cập nhật thông tin Email/GPA cho {updatedStudents.Count} sinh viên, bỏ qua {skipped} dòng giữ nguyên."
-                    : $"Đã thêm {newStudents.Count} sinh viên. Bỏ qua {skipped} dòng trùng.";
+                    ? $"Đã thêm {newStudents.Count} sinh viên, cập nhật thông tin Email/GPA cho {updatedStudents.Count} sinh viên, bỏ qua {skipped} dòng giữ nguyên.{accountNote}"
+                    : $"Đã thêm {newStudents.Count} sinh viên. Bỏ qua {skipped} dòng trùng.{accountNote}";
             }
         }
 

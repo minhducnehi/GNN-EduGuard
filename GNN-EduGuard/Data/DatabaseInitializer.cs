@@ -419,9 +419,12 @@ ALTER TABLE ""{schema}"".interventions ENABLE ROW LEVEL SECURITY;
             Parallel.ForEach(accountsToInsert, acc =>
             {
                 var u = acc.Username.Trim().ToLowerInvariant();
-                var rawPass = allowDemoAccounts
-                    ? (string.IsNullOrEmpty(acc.Password) ? "123456" : acc.Password)
-                    : (AccountSecurity.IsStrongPassword(acc.Password) ? acc.Password : AccountSecurity.UnusableRandomPassword());
+                var isStudent = string.Equals(acc.Role, "Student", StringComparison.OrdinalIgnoreCase);
+                var rawPass = isStudent
+                    ? u.ToUpperInvariant()
+                    : allowDemoAccounts
+                        ? (string.IsNullOrEmpty(acc.Password) ? "123456" : acc.Password)
+                        : (AccountSecurity.IsStrongPassword(acc.Password) ? acc.Password : AccountSecurity.UnusableRandomPassword());
                 hashedByUser[u] = Hasher.HashPassword(u, rawPass);
             });
 

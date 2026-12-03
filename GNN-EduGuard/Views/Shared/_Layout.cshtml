@@ -63,6 +63,7 @@
         var isAttendanceActive = currentController == "Students" && currentAction == "Attendance";
         var isGradesActive = currentController == "Students" && currentAction == "Grades";
         var isStudentProfileActive = currentController == "Students" && currentAction == "Details";
+        var isChangePasswordActive = currentController == "Account" && currentAction == "ChangePassword";
         var isGuideActive = currentController == "Home" && currentAction == "Privacy";
     }
     <nav class="navbar navbar-expand-lg navbar-light eg-navbar sticky-top px-3">
@@ -120,6 +121,10 @@
                     {
                         <a asp-controller="Account" asp-action="Credentials" class="btn btn-outline-primary btn-sm">Cấp mật khẩu</a>
                     }
+                    <a asp-controller="Account" asp-action="ChangePassword" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
+                        <i class="ph-bold ph-key"></i>
+                        <span>Đổi mật khẩu</span>
+                    </a>
                     <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
                         @Html.AntiForgeryToken()
                         <button type="submit" class="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-1">
@@ -238,6 +243,13 @@
                                             <i class="@(isStudentProfileActive ? "ph-fill" : "ph-duotone") ph-graduation-cap"></i>
                                         </span>
                                         <span class="eg-nav-label">Lộ trình Học tập Cá nhân</span>
+                                    </a>
+                                    <a class="nav-link @(isChangePasswordActive ? "active" : "")"
+                                       asp-controller="Account" asp-action="ChangePassword">
+                                        <span class="eg-nav-icon" aria-hidden="true">
+                                            <i class="@(isChangePasswordActive ? "ph-fill" : "ph-duotone") ph-key"></i>
+                                        </span>
+                                        <span class="eg-nav-label">Đổi mật khẩu</span>
                                     </a>
                                 }
 

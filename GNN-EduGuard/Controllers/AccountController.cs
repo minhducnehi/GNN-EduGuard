@@ -31,6 +31,62 @@ namespace GNN_EduGuard.Controllers
             return View();
         }
 
+        [Authorize, HttpGet]
+        public IActionResult ChangePassword() => View();
+
+        [Authorize, HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangePassword(string currentPassword, string newPassword, string confirmPassword)
+        {
+            var username = User.FindFirst("Username")?.Value;
+            if (string.IsNullOrWhiteSpace(username))
+                return RedirectToAction(nameof(Login));
+
+            if (!string.Equals(newPassword, confirmPassword, StringComparison.Ordinal))
+            {
+                ModelState.AddModelError("", "Mật khẩu xác nhận không khớp.");
+                return View();
+            }
+
+            try
+            {
+                var updated = UserAccountStore.ChangeOwnPassword(username, currentPassword, newPassword);
+                await SignInAccountAsync(updated);
+                TempData["SuccessMessage"] = "Đã đổi mật khẩu thành công. Các phiên đăng nhập cũ trên thiết bị khác sẽ hết hiệu lực.";
+                if (updated.Role == "Student")
+                {
+                    return RedirectToAction("Details", "Students", new { id = updated.StudentId });
+                }
+                return RedirectToAction(nameof(ChangePassword));
+            }
+            catch (InvalidDataException ex)
+            {
+                ModelState.AddModelError("", ex.Message);
+                return View();
+            }
+        }
+
+        private async Task SignInAccountAsync(AppUserAccount account)
+        {
+            var claims = new List<Claim>
+            {
+                new(ClaimTypes.Name, account.DisplayName),
+                new(ClaimTypes.Email, account.Email),
+                new(ClaimTypes.Role, account.Role),
+                new("Username", account.Username),
+                new("CredentialVersion", UserAccountStore.CredentialVersion(account.Username)),
+                new("StudentId", account.StudentId.ToString()),
+                new("AssignedClasses", string.Join(",", account.AssignedClasses))
+            };
+
+            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            var principal = new ClaimsPrincipal(identity);
+
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                principal,
+                new AuthenticationProperties { IsPersistent = true });
+        }
+
         [AllowAnonymous, HttpGet]
         public IActionResult WarningReply() => View();
 
@@ -78,29 +134,16 @@ namespace GNN_EduGuard.Controllers
                 return View();
             }
 
-            var claims = new List<Claim>
-            {
-                new(ClaimTypes.Name, account.DisplayName),
-                new(ClaimTypes.Email, account.Email),
-                new(ClaimTypes.Role, account.Role),
-                new("Username", account.Username),
-                new("CredentialVersion", UserAccountStore.CredentialVersion(account.Username)),
-                new("StudentId", account.StudentId.ToString()),
-                new("AssignedClasses", string.Join(",", account.AssignedClasses))
-            };
+            await SignInAccountAsync(account);
 
-            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-            var principal = new ClaimsPrincipal(identity);
-
-            await HttpContext.SignInAsync(
-                CookieAuthenticationDefaults.AuthenticationScheme,
-                principal,
-                new AuthenticationProperties { IsPersistent = true });
+            var isUsingDefaultStudentPassword = account.Role == "Student" &&
+                string.Equals(password, account.Username, StringComparison.OrdinalIgnoreCase);
 
             TempData["SuccessMessage"] = account.Role switch
             {
                 "Admin" => $"Đăng nhập thành công với quyền Quản trị viên (Admin): {account.DisplayName}.",
                 "Advisor" => $"Đăng nhập thành công với quyền Giáo viên: {account.DisplayName} (Lớp phụ trách: {string.Join(", ", account.AssignedClasses)}).",
+                _ when isUsingDefaultStudentPassword => $"Xin chào {account.DisplayName}! Bạn đang dùng mật khẩu mặc định (MSSV), vui lòng vào mục Đổi mật khẩu để bảo vệ tài khoản.",
                 _ => $"Xin chào {account.DisplayName}! Bạn đang xem hồ sơ học tập cá nhân."
             };
 
