@@ -1,0 +1,13 @@
+# Có thiết bị đáp ứng môn · Bộ dữ liệu sinh viên giả lập
+
+Mã trường gốc: `co_thiet_bi_hoc`.
+
+Có thiết bị đáp ứng môn; tự báo cáo
+
+**Cách dùng** — Xác định trở ngại sinh hoạt mà sinh viên đã báo cáo. Bảng Sinh hoạt, vai trò `trường đầu vào tùy chọn`. Kiểu đúng hoặc sai, miền 0|1 hoặc thiếu giá trị. Không biết: thiếu giá trị; không đồng nhất thiếu giá trị với 0.
+
+Bảng nguồn: Sinh hoạt.
+
+**Đối chiếu** — [[tu-dien-truong/ZIP/can_ho_tro_sinh_hoat|Yêu cầu hỗ trợ sinh hoạt tự nguyện]], [[tu-dien-truong/ZIP/cho_o_gian_doan|Chỗ ở bị gián đoạn trong 30 ngày]], [[tu-dien-truong/ZIP/ngay_mat_mang_14_ngay|Số ngày mất mạng trong 14 ngày]], [[tu-dien-truong/ZIP/thieu_hoc_lieu|Thiếu tài liệu hoặc dụng cụ bắt buộc]], [[tu-dien-truong/ZIP/y_nghi_hoc|Nhãn thôi học]], [[tu-dien-truong/ZIP/y_truot_mon|Nhãn trượt môn]]
+
+**Báo cáo** — [[ml-experiments/tung-truong/SinhHoat|Sinh hoạt]]

@@ -1,0 +1,224 @@
+@model List<GNN_EduGuard.Models.Student>
+@{
+    ViewData["Title"] = "Thêm danh sách sinh viên";
+    var classes = Model.GroupBy(s => s.ClassName).OrderBy(g => g.Key).ToList();
+    var availableClasses = ViewBag.AvailableClasses as string[] ?? Array.Empty<string>();
+    var selectedClass = ViewBag.CurrentClass as string;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">
+            <i class="ph-duotone ph-user-plus text-primary me-2"></i>Thêm danh sách sinh viên
+        </h3>
+        <p class="text-muted mb-0">Nhập mới hoặc bổ sung danh sách sinh viên vào các lớp học phần từ tệp Excel (.xlsx).</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="/api/portal/students/roster-template" class="btn btn-outline-primary">
+            <i class="ph-duotone ph-download-simple me-1"></i> Tải tệp Excel mẫu (.xlsx)
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="ph-duotone ph-users-three me-1"></i> Xem danh sách sinh viên
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card p-4 h-100">
+            <h5 class="fw-bold mb-2">
+                <i class="ph-duotone ph-upload-simple text-primary me-2"></i>Tải lên danh sách Excel
+            </h5>
+            <p class="text-muted small mb-3">
+                Trang tính đầu tiên cần có các cột bắt buộc: <strong>MSSV</strong>, <strong>Họ và tên</strong>, <strong>Lớp</strong>.
+                Có thể kèm thêm cột <strong>Email</strong> và <strong>GPA kỳ trước</strong> (thang 4.0).
+            </p>
+
+            <form asp-action="ImportRoster" method="post" enctype="multipart/form-data" class="d-flex flex-column gap-3">
+                @Html.AntiForgeryToken()
+                <div>
+                    <label class="form-label fw-semibold small" for="targetClassSelect">Lớp học phần nhận danh sách</label>
+                    <select id="targetClassSelect" name="targetClassName" class="form-select">
+                        <option value="">-- Tự động lấy theo cột Lớp trong tệp Excel --</option>
+                        @foreach (var cls in availableClasses)
+                        {
+                            <option value="@cls" selected="@(string.Equals(selectedClass, cls, StringComparison.OrdinalIgnoreCase))">Lớp @cls</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label fw-semibold small" for="rosterFileInput">Chọn tệp danh sách (.xlsx, tối đa 5 MB)</label>
+                    <input id="rosterFileInput" class="form-control" type="file" name="workbook" accept=".xlsx" required />
+                </div>
+
+                <div class="p-3 rounded-3 bg-light border small text-secondary">
+                    <div class="fw-semibold text-dark mb-1">
+                        <i class="ph-fill ph-info text-primary me-1"></i>Lưu ý phân quyền nhập liệu:
+                    </div>
+                    <ul class="mb-0 ps-3">
+                        <li>Giáo viên / Cố vấn có thể thêm sinh viên vào lớp được phân công hoặc lớp tự tạo. Để thêm lớp mới, vào <a asp-action="Classes">Danh sách lớp học</a> và chọn “Thêm lớp học mới”.</li>
+                        <li>Mã sinh viên đã tồn tại sẽ được kiểm tra để tránh trùng lặp hồ sơ.</li>
+                    </ul>
+                </div>
+
+                <button type="submit" class="btn btn-primary py-2 fw-semibold">
+                    <i class="ph-duotone ph-user-plus me-1"></i> Thêm sinh viên vào hệ thống
+                </button>
+            </form>
+
+            <hr class="my-4" />
+
+            <h5 class="fw-bold mb-2">
+                <i class="ph-duotone ph-stack text-success me-2"></i>Nhập trọn gói Hồ sơ Lớp Đa Sheet (.xlsx)
+            </h5>
+            <p class="text-muted small mb-3">
+                Tải lên <strong>1 tệp Excel tổng hợp</strong> (gồm các sheet <code>Sinh_vien</code>, <code>Kiem_tra</code>, <code>Bai_tap</code>, <code>Diem_danh</code>) để kiểm tra trước (Dry-run Preview), lưu lên Supabase và chạy dự báo GNN Batch cho cả lớp chỉ với 1 lần bấm.
+            </p>
+
+            <form asp-action="ImportClassPackage" method="post" enctype="multipart/form-data" id="classPackageForm" class="d-flex flex-column gap-3">
+                @Html.AntiForgeryToken()
+                <div>
+                    <label class="form-label fw-semibold small" for="pkgTargetClass">Lớp nhận dữ liệu (tùy chọn)</label>
+                    <select id="pkgTargetClass" name="targetClassName" class="form-select form-select-sm">
+                        <option value="">-- Tự động đọc từ cột Ma_lop / Lớp --</option>
+                        @foreach (var cls in availableClasses)
+                        {
+                            <option value="@cls" selected="@(string.Equals(selectedClass, cls, StringComparison.OrdinalIgnoreCase))">Lớp @cls</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label fw-semibold small" for="pkgFileInput">Tệp Excel đa sheet (.xlsx, tối đa 8 MB)</label>
+                    <input id="pkgFileInput" class="form-control form-control-sm" type="file" name="workbook" accept=".xlsx" required />
+                </div>
+
+                <div id="pkgPreviewBox" class="p-3 rounded-3 border bg-body-tertiary small d-none">
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="button" id="btnPreviewPackage" class="btn btn-outline-success btn-sm flex-fill fw-semibold">
+                        <i class="ph-bold ph-magnifying-glass me-1"></i> Xem trước dữ liệu
+                    </button>
+                    <button type="submit" class="btn btn-success btn-sm flex-fill fw-semibold">
+                        <i class="ph-bold ph-lightning me-1"></i> Nhập &amp; Dự báo GNN Batch
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">
+                    <i class="ph-duotone ph-table text-primary me-2"></i>Quy mô lớp hiện đang quản lý
+                </h5>
+                <span class="badge eg-badge-normal px-3 py-2 rounded-pill">@Model.Count sinh viên · @classes.Count lớp</span>
+            </div>
+
+            <div class="row g-2 mb-3">
+                @foreach (var grp in classes)
+                {
+                    <div class="col-sm-6 col-md-4">
+                        <div class="p-3 rounded-3 border bg-light-subtle">
+                            <div class="fw-bold text-primary">@grp.Key</div>
+                            <div class="small text-muted">@grp.Count() sinh viên</div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="table-responsive" style="max-height: 360px; overflow-y: auto;">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Mã SV</th>
+                            <th>Họ và tên</th>
+                            <th>Lớp</th>
+                            <th>GPA (TB các kỳ / Gần nhất)</th>
+                            <th class="text-end">Hồ sơ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var sv in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@sv.StudentCode</td>
+                                <td>
+                                    <div class="fw-semibold">@sv.FullName</div>
+                                    <small class="text-muted">@sv.Email</small>
+                                </td>
+                                <td><span class="badge eg-badge-moderate">@sv.ClassName</span></td>
+                                <td>@(sv.HasPreviousGpa ? $"{sv.GpaBefore:F2} / {sv.LatestSemesterGpa:F2}" : "—")</td>
+                                <td class="text-end">
+                                    <a asp-action="Details" asp-route-id="@sv.Id" class="btn btn-sm btn-outline-primary">
+                                        <i class="ph-duotone ph-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    (function () {
+        const fileInput = document.getElementById('pkgFileInput');
+        const clsSelect = document.getElementById('pkgTargetClass');
+        const previewBtn = document.getElementById('btnPreviewPackage');
+        const previewBox = document.getElementById('pkgPreviewBox');
+        if (!fileInput || !previewBtn || !previewBox) return;
+        const escapeHtml = (value) => {
+            const node = document.createElement('span');
+            node.textContent = String(value ?? '');
+            return node.innerHTML;
+        };
+
+        async function runPreview() {
+            if (!fileInput.files || fileInput.files.length === 0) {
+                previewBox.className = 'p-3 rounded-3 border border-warning bg-warning-subtle text-dark small';
+                previewBox.textContent = 'Vui lòng chọn tệp Excel (.xlsx) trước khi xem trước.';
+                return;
+            }
+            const fd = new FormData();
+            fd.append('workbook', fileInput.files[0]);
+            if (clsSelect && clsSelect.value) fd.append('targetClassName', clsSelect.value);
+
+            previewBox.className = 'p-3 rounded-3 border bg-body-tertiary small';
+            previewBox.textContent = 'Đang phân tích cấu trúc các sheet trong tệp Excel...';
+
+            try {
+                const resp = await fetch('/api/portal/students/preview-package', { method: 'POST', body: fd, headers: { 'RequestVerificationToken': document.querySelector('meta[name="csrf-token"]').content } });
+                const data = await resp.json();
+                if (!resp.ok) {
+                    previewBox.className = 'p-3 rounded-3 border border-danger bg-danger-subtle text-danger small';
+                    previewBox.textContent = data.message || 'Không thể đọc tệp Excel.';
+                    return;
+                }
+                const sheets = (data.sheets || []).map(escapeHtml).join(', ');
+                const classes = (data.classes || []).map(escapeHtml).join(', ');
+                const samples = (data.sampleStudents || []).slice(0, 4)
+                    .map(s => `<li><strong>${escapeHtml(s.studentCode)}</strong> - ${escapeHtml(s.fullName)} (${escapeHtml(s.className)}, GPA: ${escapeHtml(s.gpaCumulative ?? '—')})</li>`)
+                    .join('');
+                previewBox.className = 'p-3 rounded-3 border border-success-subtle bg-success-subtle bg-opacity-10 small';
+                previewBox.innerHTML = `
+                    <div class="fw-bold text-success mb-1">✔ Kiểm tra hợp lệ (${sheets})</div>
+                    <div>• Sĩ số phát hiện: <strong>${data.studentsCount} SV</strong> (Lớp: <strong>${classes}</strong>)</div>
+                    <div>• Đợt điểm KT/Bài tập: <strong>${data.gradeBatchesCount} đợt</strong> (${data.totalGradeRows} dòng điểm) · Buổi điểm danh: <strong>${data.attendanceSessionsCount} buổi</strong></div>
+                    ${samples ? `<ul class="mb-0 mt-1 ps-3 text-muted">${samples}</ul>` : ''}
+                `;
+            } catch (e) {
+                previewBox.className = 'p-3 rounded-3 border border-danger bg-danger-subtle text-danger small';
+                previewBox.textContent = 'Lỗi kết nối khi kiểm tra tệp Excel.';
+            }
+        }
+
+        previewBtn.addEventListener('click', runPreview);
+        fileInput.addEventListener('change', runPreview);
+    })();
+</script>
+}

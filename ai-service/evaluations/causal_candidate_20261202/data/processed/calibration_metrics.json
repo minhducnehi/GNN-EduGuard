@@ -1,0 +1,175 @@
+{
+  "method": "Temperature Scaling (Fitted on Validation Split Only)",
+  "dataset_students": 3000,
+  "optimal_temperature": 0.2777,
+  "ece_before": 0.1348,
+  "ece_after": 0.0905,
+  "brier_before": 0.1528,
+  "brier_after": 0.1442,
+  "nll_before": 0.4517,
+  "nll_after": 0.4503,
+  "reliability_bins_before": [
+    {
+      "bin": "0.0-0.1",
+      "bin_lower": 0.0,
+      "bin_upper": 0.1,
+      "count": 0,
+      "mean_predicted_risk": 0.05,
+      "empirical_risk_rate": null
+    },
+    {
+      "bin": "0.1-0.2",
+      "bin_lower": 0.1,
+      "bin_upper": 0.2,
+      "count": 0,
+      "mean_predicted_risk": 0.15,
+      "empirical_risk_rate": null
+    },
+    {
+      "bin": "0.2-0.3",
+      "bin_lower": 0.2,
+      "bin_upper": 0.3,
+      "count": 0,
+      "mean_predicted_risk": 0.25,
+      "empirical_risk_rate": null
+    },
+    {
+      "bin": "0.3-0.4",
+      "bin_lower": 0.3,
+      "bin_upper": 0.4,
+      "count": 15,
+      "mean_predicted_risk": 0.3843,
+      "empirical_risk_rate": 0.0
+    },
+    {
+      "bin": "0.4-0.5",
+      "bin_lower": 0.4,
+      "bin_upper": 0.5,
+      "count": 72,
+      "mean_predicted_risk": 0.4429,
+      "empirical_risk_rate": 0.0
+    },
+    {
+      "bin": "0.5-0.6",
+      "bin_lower": 0.5,
+      "bin_upper": 0.6,
+      "count": 31,
+      "mean_predicted_risk": 0.5376,
+      "empirical_risk_rate": 0.2258
+    },
+    {
+      "bin": "0.6-0.7",
+      "bin_lower": 0.6,
+      "bin_upper": 0.7,
+      "count": 16,
+      "mean_predicted_risk": 0.6528,
+      "empirical_risk_rate": 0.3125
+    },
+    {
+      "bin": "0.7-0.8",
+      "bin_lower": 0.7,
+      "bin_upper": 0.8,
+      "count": 5,
+      "mean_predicted_risk": 0.7288,
+      "empirical_risk_rate": 0.4
+    },
+    {
+      "bin": "0.8-0.9",
+      "bin_lower": 0.8,
+      "bin_upper": 0.9,
+      "count": 3,
+      "mean_predicted_risk": 0.8705,
+      "empirical_risk_rate": 1.0
+    },
+    {
+      "bin": "0.9-1.0",
+      "bin_lower": 0.9,
+      "bin_upper": 1.0,
+      "count": 68,
+      "mean_predicted_risk": 0.9451,
+      "empirical_risk_rate": 1.0
+    }
+  ],
+  "reliability_bins_after": [
+    {
+      "bin": "0.0-0.1",
+      "bin_lower": 0.0,
+      "bin_upper": 0.1,
+      "count": 0,
+      "mean_predicted_risk": 0.05,
+      "empirical_risk_rate": null
+    },
+    {
+      "bin": "0.1-0.2",
+      "bin_lower": 0.1,
+      "bin_upper": 0.2,
+      "count": 17,
+      "mean_predicted_risk": 0.1602,
+      "empirical_risk_rate": 0.0
+    },
+    {
+      "bin": "0.2-0.3",
+      "bin_lower": 0.2,
+      "bin_upper": 0.3,
+      "count": 31,
+      "mean_predicted_risk": 0.2397,
+      "empirical_risk_rate": 0.0
+    },
+    {
+      "bin": "0.3-0.4",
+      "bin_lower": 0.3,
+      "bin_upper": 0.4,
+      "count": 28,
+      "mean_predicted_risk": 0.344,
+      "empirical_risk_rate": 0.0
+    },
+    {
+      "bin": "0.4-0.5",
+      "bin_lower": 0.4,
+      "bin_upper": 0.5,
+      "count": 11,
+      "mean_predicted_risk": 0.4385,
+      "empirical_risk_rate": 0.0
+    },
+    {
+      "bin": "0.5-0.6",
+      "bin_lower": 0.5,
+      "bin_upper": 0.6,
+      "count": 13,
+      "mean_predicted_risk": 0.5401,
+      "empirical_risk_rate": 0.3077
+    },
+    {
+      "bin": "0.6-0.7",
+      "bin_lower": 0.6,
+      "bin_upper": 0.7,
+      "count": 10,
+      "mean_predicted_risk": 0.6476,
+      "empirical_risk_rate": 0.1
+    },
+    {
+      "bin": "0.7-0.8",
+      "bin_lower": 0.7,
+      "bin_upper": 0.8,
+      "count": 8,
+      "mean_predicted_risk": 0.746,
+      "empirical_risk_rate": 0.25
+    },
+    {
+      "bin": "0.8-0.9",
+      "bin_lower": 0.8,
+      "bin_upper": 0.9,
+      "count": 7,
+      "mean_predicted_risk": 0.8749,
+      "empirical_risk_rate": 0.2857
+    },
+    {
+      "bin": "0.9-1.0",
+      "bin_lower": 0.9,
+      "bin_upper": 1.0,
+      "count": 85,
+      "mean_predicted_risk": 0.9903,
+      "empirical_risk_rate": 0.8941
+    }
+  ]
+}

@@ -10,8 +10,6 @@ namespace GNN_EduGuard.Services
         Task<Student?> GetStudentByIdAsync(int id);
         Task<RiskPredictionDetail?> GetStudentRiskDetailAsync(int id);
         Task ReEvaluateStudentRiskAsync(int id);
-        Task UpdateStudentAttendanceAsync(int studentId, int attendedSessions, int totalSessions = 9);
-        Task AddInterventionLogAsync(int studentId, string advisorName, string actionType, string notes);
-        Task<byte[]> ExportStudentsCsvAsync(string? search = null, RiskLevel? riskFilter = null);
+        Task BatchReEvaluateStudentsAsync(IEnumerable<int> studentIds);
     }
 }

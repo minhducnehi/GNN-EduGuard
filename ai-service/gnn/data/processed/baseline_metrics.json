@@ -1,29 +1,29 @@
 {
   "Logistic Regression": {
-    "f1_macro": 0.9754,
-    "f1_risk": 0.9831,
-    "recall_risk": 1.0,
-    "precision_risk": 0.9667,
-    "auc_roc": 1.0,
-    "threshold": 0.48,
-    "cv_auc": 0.98
+    "f1_macro": 0.9111,
+    "f1_risk": 0.9091,
+    "recall_risk": 0.8696,
+    "precision_risk": 0.9524,
+    "auc_roc": 0.9702,
+    "threshold": 0.5,
+    "cv_auc": 0.9618
   },
   "Random Forest": {
-    "f1_macro": 0.9527,
-    "f1_risk": 0.9643,
-    "recall_risk": 0.931,
-    "precision_risk": 1.0,
-    "auc_roc": 0.9978,
-    "threshold": 0.55,
-    "cv_auc": 0.9825
+    "f1_macro": 0.9356,
+    "f1_risk": 0.9354,
+    "recall_risk": 0.913,
+    "precision_risk": 0.9589,
+    "auc_roc": 0.9846,
+    "threshold": 0.44,
+    "cv_auc": 0.9729
   },
   "Gradient Boosting": {
-    "f1_macro": 0.95,
-    "f1_risk": 0.9667,
-    "recall_risk": 1.0,
-    "precision_risk": 0.9355,
-    "auc_roc": 0.9957,
-    "threshold": 0.3,
-    "cv_auc": 0.9791
+    "f1_macro": 0.9267,
+    "f1_risk": 0.9262,
+    "recall_risk": 0.9,
+    "precision_risk": 0.9539,
+    "auc_roc": 0.9852,
+    "threshold": 0.52,
+    "cv_auc": 0.974
   }
 }

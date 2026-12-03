@@ -1,0 +1,137 @@
+@inject GNN_EduGuard.Services.AssignmentGradeStore Grades
+@model List<GNN_EduGuard.Models.Student>
+@{
+    ViewData["Title"] = "Tải Excel điểm bài tập";
+    var classes = ViewBag.AttendanceClasses as string[] ?? Array.Empty<string>();
+    var currentClass = ViewBag.CurrentClass as string;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">
+            <i class="ph-duotone ph-exam text-primary me-2"></i>Tải Excel điểm bài tập
+        </h3>
+        <p class="text-muted mb-0">Cập nhật điểm bài tập theo từng buổi (thang 0–10), tự động đếm số lượng bài tập đã làm và đánh giá lại nguy cơ GNN.</p>
+    </div>
+    <a asp-action="ExportExcel" class="btn btn-outline-primary">
+        <i class="ph-duotone ph-microsoft-excel-logo me-1"></i> Xuất Báo cáo Tổng hợp (.xlsx)
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card p-4 h-100">
+            <h5 class="fw-bold mb-2">
+                <i class="ph-duotone ph-upload-simple text-primary me-2"></i>Cập nhật bảng điểm bài tập
+            </h5>
+            <p class="text-muted small mb-3">
+                Hỗ trợ cột <strong>MSSV / Ma_SV</strong> và <strong>Điểm / Diem_KT / Diem_bai_tap</strong> (thang 0–10).
+                Trường hợp <strong>Vắng kiểm tra</strong> hoặc <strong>Chưa nộp bài tập LMS</strong> (ô điểm trống) được tính thẳng <strong>0 điểm</strong> và AI tự động đánh giá lại nguy cơ ngay trong tuần.
+            </p>
+
+            <form asp-action="ImportGrades" method="post" enctype="multipart/form-data" class="d-flex flex-column gap-3">
+                @Html.AntiForgeryToken()
+                <div class="row g-2">
+                    <div class="col-sm-7">
+                        <label class="form-label fw-semibold small">Lớp học phần</label>
+                        <select name="className" class="form-select" required>
+                            @foreach (var name in classes)
+                            {
+                                <option value="@name" selected="@(string.Equals(currentClass, name, StringComparison.OrdinalIgnoreCase))">@name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-sm-5">
+                        <label class="form-label fw-semibold small">Buổi học (1–9)</label>
+                        <select name="sessionNumber" class="form-select" required>
+                            @for (int s = 1; s <= 9; s++)
+                            {
+                                <option value="@s">Buổi @s</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="form-label fw-semibold small">Tên đầu điểm / Bài tập</label>
+                    <input class="form-control" name="assignment" maxlength="120" placeholder="Ví dụ: Bài tập tuần 3 - Đệ quy &amp; Cây nhị phân" required />
+                </div>
+
+                <div>
+                    <label class="form-label fw-semibold small">Tệp Excel điểm bài tập (.xlsx, tối đa 5 MB)</label>
+                    <input class="form-control" name="workbook" type="file" accept=".xlsx" required />
+                </div>
+
+                <button type="submit" class="btn btn-primary py-2 fw-semibold">
+                    <i class="ph-duotone ph-exam me-1"></i> Cập nhật điểm &amp; Tính lại dự báo
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card p-4 h-100">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h5 class="fw-bold mb-0">
+                    <i class="ph-duotone ph-table text-primary me-2"></i>Tiến độ làm bài &amp; Điểm trung bình hiện tại
+                </h5>
+                <form method="get" asp-action="Grades" class="d-flex gap-2">
+                    <select name="classFilter" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">-- Tất cả lớp --</option>
+                        @foreach (var cls in classes)
+                        {
+                            <option value="@cls" selected="@(string.Equals(currentClass, cls, StringComparison.OrdinalIgnoreCase))">@cls</option>
+                        }
+                    </select>
+                </form>
+            </div>
+
+            <div class="table-responsive" style="max-height: 440px; overflow-y: auto;">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Mã SV</th>
+                            <th>Họ và tên</th>
+                            <th>Lớp</th>
+                            <th>Bài tập đã làm</th>
+                            <th>Điểm TB (/10)</th>
+                            <th class="text-end">Hồ sơ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var sv in Model)
+                        {
+                            var comp = Grades.ReadCompletion(sv.Id, sv.ClassName, sv.CompletedAssignments, sv.TotalAssignments);
+                            var exactAvg = Grades.ExactAverage(sv.Id);
+                            var lowMarks = Grades.Read(sv.Id).Where(m => m.IsLow).ToList();
+                            <tr>
+                                <td class="fw-semibold">@sv.StudentCode</td>
+                                <td>
+                                    <div>@sv.FullName</div>
+                                    @foreach (var m in lowMarks)
+                                    {
+                                        <small class="d-block text-danger">
+                                            <i class="ph-fill ph-warning me-1"></i>@m.Assignment: @(m.Submitted ? $"{m.Score}/10" : "0/10 [Vắng/Chưa nộp]") (Buổi @m.Session)
+                                        </small>
+                                    }
+                                </td>
+                                <td><span class="badge eg-badge-moderate">@sv.ClassName</span></td>
+                                <td>
+                                    <span class="badge @(comp.Completed < comp.Total ? "eg-badge-alert" : "eg-badge-normal")">
+                                        @comp.Completed / @comp.Total bài
+                                    </span>
+                                </td>
+                                <td class="fw-bold @((exactAvg ?? sv.AssignmentGrade) < 5 ? "text-danger" : "")">@(exactAvg.HasValue ? $"{exactAvg.Value:0.##} / 10" : "Chưa có")</td>
+                                <td class="text-end">
+                                    <a asp-action="Details" asp-route-id="@sv.Id" class="btn btn-sm btn-outline-primary">
+                                        <i class="ph-duotone ph-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

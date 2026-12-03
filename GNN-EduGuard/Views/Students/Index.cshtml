@@ -1,79 +1,152 @@
-﻿@model List<GNN_EduGuard.Models.Student>
+@inject GNN_EduGuard.Services.AssignmentGradeStore Grades
+@inject GNN_EduGuard.Services.WeeklyAttendanceStore Register
+@model List<GNN_EduGuard.Models.Student>
 @{
-    ViewData["Title"] = "Danh sách Sinh viên";
     var currentFilter = ViewBag.CurrentFilter as GNN_EduGuard.Models.RiskLevel?;
     var currentSearch = ViewBag.CurrentSearch as string;
+    var currentClass = ViewBag.CurrentClass as string;
+    var availableClasses = ViewBag.AvailableClasses as string[] ?? Array.Empty<string>();
+    var classAdvisors = ViewBag.ClassAdvisors as GNN_EduGuard.Services.AppUserAccount[] ?? Array.Empty<GNN_EduGuard.Services.AppUserAccount>();
     var smtpEmail = ViewBag.SmtpEmail as string ?? string.Empty;
     var hasSmtpPassword = ViewBag.HasSmtpPassword as bool? ?? false;
+    var recipients = Model.Where(s => s.RiskLevel is RiskLevel.HighRisk or RiskLevel.Moderate).ToList();
+    ViewData["Title"] = string.IsNullOrWhiteSpace(currentClass) ? "Danh sách Sinh viên" : $"Sinh viên lớp {currentClass}";
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <div>
-        <h3 class="fw-bold mb-1">Quản lý Điểm danh, Học tập &amp; Dự báo Nguy cơ Sinh viên</h3>
-        <p class="text-muted mb-0">Theo dõi kết quả điểm danh chuyên cần (tối thiểu 80%), điểm số, lượt tương tác VLE và dự báo từ mô hình Fair HGT</p>
+        @if (!string.IsNullOrWhiteSpace(currentClass))
+        {
+            <a asp-action="Classes" class="btn btn-sm btn-outline-secondary mb-2">
+                <i class="ph-bold ph-arrow-left me-1"></i> Quay lại Danh sách lớp học
+            </a>
+            <h3 class="fw-bold mb-1">
+                <i class="ph-duotone ph-chalkboard text-primary me-1"></i>Lớp học phần: <span class="text-primary">@currentClass</span>
+            </h3>
+            <p class="text-muted mb-0">
+                Sĩ số hiển thị: <strong>@Model.Count sinh viên</strong>
+                &bull; Giảng viên phụ trách:
+                <strong>@(classAdvisors.Length > 0 ? string.Join(", ", classAdvisors.Select(a => a.DisplayName)) : "Chưa phân công")</strong>
+            </p>
+        }
+        else
+        {
+            <h3 class="fw-bold mb-1">Danh sách sinh viên</h3>
+            <p class="text-muted mb-0">Chọn một lớp cụ thể bên dưới hoặc mở <strong>Danh sách lớp học</strong> để quản lý tách biệt từng lớp.</p>
+        }
     </div>
     <div class="d-flex flex-wrap gap-2">
+        <button type="button"
+                class="btn btn-primary"
+                data-bs-toggle="modal"
+                data-bs-target="#quickUploadRosterModal">
+            <i class="ph-duotone ph-upload-simple me-1"></i>
+            @(string.IsNullOrWhiteSpace(currentClass) ? "Tải danh sách SV (.xlsx)" : $"Tải SV vào {currentClass}")
+        </button>
+        @if (!string.IsNullOrWhiteSpace(currentClass))
+        {
+            <a asp-action="Attendance" asp-route-classFilter="@currentClass" class="btn btn-outline-primary">
+                <i class="ph-duotone ph-calendar-check me-1"></i> Điểm danh lớp
+            </a>
+            <a asp-action="Grades" asp-route-classFilter="@currentClass" class="btn btn-outline-primary">
+                <i class="ph-duotone ph-exam me-1"></i> Nhập điểm lớp
+            </a>
+        }
         <button type="button"
                 class="btn btn-danger"
                 data-bs-toggle="modal"
                 data-bs-target="#bulkEmailModal"
-                disabled="@(!Model.Any())">
-            <i class="bi bi-envelope-exclamation-fill me-1"></i> Gửi Gmail Cảnh báo (@Model.Count SV)
+                disabled="@(recipients.Count == 0)">
+            <i class="ph-duotone ph-paper-plane-tilt me-1"></i> Gửi Gmail Cảnh báo (@recipients.Count SV)
         </button>
-        <a asp-controller="Students" asp-action="ExportCsv" asp-route-search="@currentSearch" asp-route-riskFilter="@currentFilter" class="btn btn-outline-primary">
-            <i class="bi bi-file-earmark-spreadsheet me-1"></i> Xuất Báo cáo CSV (Excel)
+        <a asp-controller="Students" asp-action="ExportExcel"
+           asp-route-search="@currentSearch"
+           asp-route-riskFilter="@currentFilter"
+           asp-route-classFilter="@currentClass"
+           class="btn btn-outline-primary">
+            <i class="ph-duotone ph-microsoft-excel-logo me-1"></i> Xuất Báo cáo Excel (.xlsx)
         </a>
     </div>
 </div>
 
+@if (availableClasses.Length > 0)
+{
+    <!-- Thanh chọn nhanh theo từng lớp học để không bị trộn lẫn khó kiểm soát -->
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <span class="small fw-semibold text-muted me-1"><i class="ph-duotone ph-chalkboard me-1"></i>Chọn lớp:</span>
+        <a asp-action="Index" asp-route-search="@currentSearch" asp-route-riskFilter="@currentFilter"
+           class="eg-filter-pill @(string.IsNullOrWhiteSpace(currentClass) ? "active" : "")">
+            Tất cả lớp phụ trách
+        </a>
+        @foreach (var cls in availableClasses)
+        {
+            var isCurrentCls = string.Equals(currentClass, cls, StringComparison.OrdinalIgnoreCase);
+            <a asp-action="Index" asp-route-classFilter="@cls" asp-route-search="@currentSearch" asp-route-riskFilter="@currentFilter"
+               class="eg-filter-pill @(isCurrentCls ? "active" : "")">
+                <i class="ph-duotone ph-users-four"></i> @cls
+            </a>
+        }
+    </div>
+}
+
 <!-- Search & Filter Card -->
 <div class="card p-3 mb-4">
     <form method="get" asp-controller="Students" asp-action="Index" class="row g-3 align-items-center">
-        <div class="col-md-5">
+        <div class="col-md-4">
             <div class="input-group">
-                <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-primary"></i></span>
-                <input type="text" name="search" class="form-control border-start-0" placeholder="Tìm theo Mã SV, Họ tên hoặc Lớp..." value="@currentSearch" />
+                <span class="input-group-text bg-white border-end-0"><i class="ph-bold ph-magnifying-glass text-primary"></i></span>
+                <input type="text" name="search" class="form-control border-start-0" placeholder="Tìm theo Mã SV, Họ tên..." value="@currentSearch" />
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-3">
+            <select name="classFilter" class="form-select">
+                <option value="">-- Tất cả lớp phụ trách --</option>
+                @foreach (var cls in availableClasses)
+                {
+                    <option value="@cls" selected="@(string.Equals(currentClass, cls, StringComparison.OrdinalIgnoreCase))">Lớp @cls</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
             <select name="riskFilter" class="form-select">
-                <option value="">-- Tất cả mức độ nguy cơ --</option>
-                <option value="HighRisk" selected="@(currentFilter == GNN_EduGuard.Models.RiskLevel.HighRisk)">Nguy cơ cao (&gt;= 70%)</option>
+                <option value="">-- Tất cả mức nguy cơ --</option>
+                <option value="HighRisk" selected="@(currentFilter == GNN_EduGuard.Models.RiskLevel.HighRisk)">Cảnh báo mức cao</option>
                 <option value="Moderate" selected="@(currentFilter == GNN_EduGuard.Models.RiskLevel.Moderate)">Nguy cơ vừa (40% - 69%)</option>
                 <option value="Safe" selected="@(currentFilter == GNN_EduGuard.Models.RiskLevel.Safe)">An toàn (&lt; 40%)</option>
             </select>
         </div>
-        <div class="col-md-3 d-flex gap-2">
+        <div class="col-md-2 d-flex gap-2">
             <button type="submit" class="btn btn-primary flex-grow-1">
-                <i class="bi bi-funnel me-1"></i> Lọc dữ liệu
+                <i class="ph-bold ph-funnel me-1"></i> Lọc
             </button>
-            <a asp-controller="Students" asp-action="Index" class="btn btn-outline-secondary" title="Đặt lại bộ lọc">
-                <i class="bi bi-arrow-counterclockwise"></i>
+            <a asp-controller="Students" asp-action="Index" asp-route-classFilter="@currentClass" class="btn btn-outline-secondary" title="Đặt lại bộ lọc">
+                <i class="ph-bold ph-arrow-counter-clockwise"></i>
             </a>
         </div>
     </form>
     <div class="d-flex flex-wrap gap-2 mt-3 pt-3 border-top">
-        <a asp-controller="Students" asp-action="Index" asp-route-search="@currentSearch"
+        <a asp-controller="Students" asp-action="Index" asp-route-search="@currentSearch" asp-route-classFilter="@currentClass"
            class="eg-filter-pill @(currentFilter == null ? "active" : "")">
-            <i class="bi bi-grid"></i> Tất cả
+            <i class="ph-duotone ph-squares-four"></i> Tất cả
         </a>
-        <a asp-controller="Students" asp-action="Index" asp-route-search="@currentSearch" asp-route-riskFilter="HighRisk"
+        <a asp-controller="Students" asp-action="Index" asp-route-search="@currentSearch" asp-route-classFilter="@currentClass" asp-route-riskFilter="HighRisk"
            class="eg-filter-pill eg-pill-alert @(currentFilter == GNN_EduGuard.Models.RiskLevel.HighRisk ? "active" : "")">
-            <i class="bi bi-exclamation-triangle-fill"></i> Nguy cơ cao
+            <i class="ph-fill ph-warning"></i> Nguy cơ cao
         </a>
-        <a asp-controller="Students" asp-action="Index" asp-route-search="@currentSearch" asp-route-riskFilter="Moderate"
+        <a asp-controller="Students" asp-action="Index" asp-route-search="@currentSearch" asp-route-classFilter="@currentClass" asp-route-riskFilter="Moderate"
            class="eg-filter-pill @(currentFilter == GNN_EduGuard.Models.RiskLevel.Moderate ? "active" : "")">
-            <i class="bi bi-dash-circle"></i> Nguy cơ vừa
+            <i class="ph-bold ph-minus-circle"></i> Nguy cơ vừa
         </a>
-        <a asp-controller="Students" asp-action="Index" asp-route-search="@currentSearch" asp-route-riskFilter="Safe"
+        <a asp-controller="Students" asp-action="Index" asp-route-search="@currentSearch" asp-route-classFilter="@currentClass" asp-route-riskFilter="Safe"
            class="eg-filter-pill @(currentFilter == GNN_EduGuard.Models.RiskLevel.Safe ? "active" : "")">
-            <i class="bi bi-check-circle"></i> An toàn
+            <i class="ph-fill ph-check-circle"></i> An toàn
         </a>
     </div>
 </div>
 
 <!-- Table Card -->
 <div class="card p-3">
+    <partial name="_MetricGuide" />
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead>
@@ -82,8 +155,8 @@
                     <th>Họ và tên</th>
                     <th>Lớp</th>
                     <th>Điểm danh (Chuyên cần)</th>
-                    <th>GPA trước</th>
-                    <th>Clicks VLE</th>
+                    <th>GPA (TB / Gần nhất)</th>
+                    <th>Bài KT &amp; LMS</th>
                     <th>Nộp muộn</th>
                     <th>Xác suất nguy cơ</th>
                     <th>Mức độ</th>
@@ -96,11 +169,11 @@
                     <tr>
                         <td colspan="10" class="p-4 border-0">
                             <div class="eg-empty-state">
-                                <div class="eg-empty-icon"><i class="bi bi-search"></i></div>
+                                <div class="eg-empty-icon"><i class="ph-duotone ph-magnifying-glass"></i></div>
                                 <h6 class="fw-bold mb-1">Không tìm thấy sinh viên phù hợp</h6>
                                 <p class="text-muted small mb-3">Thử thay đổi từ khóa tìm kiếm hoặc đặt lại bộ lọc mức độ nguy cơ.</p>
                                 <a asp-controller="Students" asp-action="Index" class="btn btn-sm btn-outline-primary">
-                                    <i class="bi bi-arrow-counterclockwise me-1"></i> Xem tất cả sinh viên
+                                    <i class="ph-bold ph-arrow-counter-clockwise me-1"></i> Xem tất cả sinh viên
                                 </a>
                             </div>
                         </td>
@@ -112,51 +185,44 @@
                         <td class="fw-bold">@sv.StudentCode</td>
                         <td>
                             <div class="fw-semibold">@sv.FullName</div>
-                            <small class="text-muted">@sv.Email</small>
                         </td>
                         <td><span class="badge eg-badge-moderate">@sv.ClassName</span></td>
-                        <td>
-                            @{
-                                var attPct = (int)(sv.AttendanceRate * 100);
-                                var attBadgeClass = sv.IsExamBanRisk
-                                    ? "eg-badge-alert"
-                                    : (sv.AbsentSessions == 1 ? "eg-badge-moderate" : "eg-badge-normal");
-                            }
-                            <div class="d-flex flex-column">
-                                <span class="badge @attBadgeClass px-2 py-1">
-                                    <i class="bi @(sv.IsExamBanRisk ? "bi-calendar-x-fill" : "bi-calendar-check-fill") me-1"></i>
-                                    @sv.AttendedSessions/@sv.TotalSessions buổi (@attPct%)
-                                </span>
-                                @if (sv.IsExamBanRisk)
-                                {
-                                    <small class="text-danger fw-semibold mt-1" style="font-size: 0.72rem;">Vắng @sv.AbsentSessions/@sv.TotalSessions buổi (&gt;20% cấm thi)</small>
-                                }
-                                else if (sv.AbsentSessions == 1)
-                                {
-                                    <small class="text-muted mt-1" style="font-size: 0.72rem;">Đã vắng 1/@sv.TotalSessions buổi (Sát ngưỡng)</small>
-                                }
-                            </div>
+                        <td>@{ var weekly = Register.Read(sv.Id); var exactAvg = Grades.ExactAverage(sv.Id); }
+                            <span>@weekly.Summary</span>
+                            <small class="d-block">Điểm TB KT &amp; LMS: @(sv.HasAssignmentGrade ? $"{(exactAvg ?? sv.AssignmentGrade):0.##}/10" : "Chưa có điểm")</small>
                         </td>
-                        <td><span class="fw-semibold">@sv.GpaBefore.ToString("F2")</span></td>
                         <td>
-                            <span class="badge @(sv.TotalVleClicks < 150 ? "eg-badge-alert" : "eg-badge-moderate")">
-                                @sv.TotalVleClicks clicks
+                            <span class="fw-semibold">@(sv.HasPreviousGpa ? sv.GpaBefore.ToString("F2") : "—")</span>
+                            @if (sv.HasLatestSemesterGpa)
+                            {
+                                <small class="d-block text-muted">Gần nhất: <strong>@sv.LatestSemesterGpa.ToString("F2")</strong></small>
+                            }
+                        </td>
+                        <td>
+                            @{ var comp = Grades.ReadCompletion(sv.Id, sv.ClassName, sv.CompletedAssignments, sv.TotalAssignments); }
+                            <span class="badge @(comp.Completed < comp.Total ? "eg-badge-alert" : "eg-badge-normal")">
+                                @comp.Completed / @comp.Total bài
                             </span>
                         </td>
-                        <td>@((int)(sv.LateSubmissionRate * 100))%</td>
+                        <td>@((int)Math.Round(sv.LateSubmissionRate * 100))%</td>
                         <td>
+                            @if (!sv.IsUnassessed) {
                             <div class="d-flex align-items-center gap-2" style="min-width: 150px;">
                                 <div class="eg-risk-progress flex-grow-1">
-                                    <div class="eg-risk-progress-bar" style="width: @((int)(sv.RiskProbability * 100))%"></div>
+                                    <div class="eg-risk-progress-bar" style="width: @((int)Math.Round(sv.RiskProbability * 100))%"></div>
                                 </div>
-                                <span class="fw-bold small @(sv.RiskLevel == GNN_EduGuard.Models.RiskLevel.HighRisk ? "text-danger" : "")">@((int)(sv.RiskProbability * 100))%</span>
+                                <span class="fw-bold small @(sv.RiskLevel == GNN_EduGuard.Models.RiskLevel.HighRisk ? "text-danger" : "")">@((int)Math.Round(sv.RiskProbability * 100))%</span>
                             </div>
+                            } <small>@(sv.OutcomeRisks?.Summary ?? "Chưa đủ số liệu")</small>
                         </td>
                         <td>
                             @switch (sv.RiskLevel)
                             {
+                                case RiskLevel.Unassessed:
+                                    <span>Chưa có dự báo GNN</span>
+                                    break;
                                 case GNN_EduGuard.Models.RiskLevel.HighRisk:
-                                    <span class="badge badge-high-risk px-2 py-1 rounded-pill">Nguy cơ cao</span>
+                                    <span class="badge badge-high-risk px-2 py-1 rounded-pill">@(sv.FollowUpLevel == RiskLevel.HighRisk ? "Ưu tiên theo dõi cao" : "Nguy cơ cao")</span>
                                     break;
                                 case GNN_EduGuard.Models.RiskLevel.Moderate:
                                     <span class="badge badge-moderate px-2 py-1 rounded-pill">Nguy cơ vừa</span>
@@ -168,7 +234,7 @@
                         </td>
                         <td class="text-end">
                             <a asp-action="Details" asp-route-id="@sv.Id" class="btn btn-sm btn-outline-primary">
-                                <i class="bi bi-eye me-1"></i> Điểm danh & Giải thích
+                                <i class="ph-duotone ph-eye me-1"></i> Giải thích
                             </a>
                         </td>
                     </tr>
@@ -180,6 +246,67 @@
 
 
 
+@if (Model.Count > recipients.Count)
+{
+    <p class="small text-muted mt-2">Có @(Model.Count - recipients.Count) sinh viên an toàn trong bộ lọc. Hệ thống chỉ gửi email cảnh báo cho nhóm cần lưu ý và nguy cơ cao.</p>
+}
+
+<!-- Modal tải nhanh danh sách sinh viên lên lớp (Dành cho Giáo viên & Admin) -->
+<div class="modal fade" id="quickUploadRosterModal" tabindex="-1" aria-labelledby="quickUploadRosterLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form method="post" asp-controller="Students" asp-action="ImportRoster" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="returnTo" value="class-students" />
+                <div class="modal-header border-bottom">
+                    <div>
+                        <h5 class="modal-title fw-bold" id="quickUploadRosterLabel">
+                            <i class="ph-duotone ph-user-plus text-primary me-1"></i> Tải lên danh sách sinh viên (.xlsx)
+                        </h5>
+                        <small class="text-muted">Cần cột <strong>MSSV</strong>, <strong>Họ và tên</strong> (có thể chọn lớp bên dưới hoặc để trong cột Lớp của Excel).</small>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body d-flex flex-column gap-3">
+                    <div>
+                        <label class="form-label fw-semibold small">Lớp nhận danh sách</label>
+                        @if (!string.IsNullOrWhiteSpace(currentClass))
+                        {
+                            <input type="text" name="targetClassName" value="@currentClass" class="form-control fw-bold text-primary" readonly />
+                        }
+                        else
+                        {
+                            <select name="targetClassName" class="form-select">
+                                <option value="">-- Lấy theo cột Lớp trong tệp Excel --</option>
+                                @foreach (var cls in availableClasses)
+                                {
+                                    <option value="@cls">Lớp @cls</option>
+                                }
+                            </select>
+                        }
+                    </div>
+                    <div>
+                        <label class="form-label fw-semibold small">Chọn tệp Excel (.xlsx, tối đa 5 MB)</label>
+                        <input type="file" name="workbook" class="form-control" accept=".xlsx" required />
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center small">
+                        <span class="text-muted">Tệp mẫu chuẩn:</span>
+                        <a href="/api/portal/students/roster-template" class="fw-semibold">
+                            <i class="ph-bold ph-download-simple me-1"></i>Tải Excel mẫu (.xlsx)
+                        </a>
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary fw-semibold">
+                        <i class="ph-bold ph-upload-simple me-1"></i> Tải danh sách lên
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <!-- Bulk Gmail Warning Modal (Clean UI/UX) -->
 <div class="modal fade" id="bulkEmailModal" tabindex="-1" aria-labelledby="bulkEmailModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered">
@@ -188,12 +315,13 @@
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="search" value="@currentSearch" />
                 <input type="hidden" name="riskFilter" value="@currentFilter" />
+                <input type="hidden" name="classFilter" value="@currentClass" />
 
                 <div class="modal-header bg-danger text-white py-3">
                     <div>
                         <h5 class="modal-title fw-bold mb-0" id="bulkEmailModalLabel">
-                            <i class="bi bi-envelope-exclamation-fill me-2"></i>
-                            Gửi Gmail Cảnh báo Học vụ (@Model.Count sinh viên)
+                            <i class="ph-duotone ph-paper-plane-tilt me-2"></i>
+                            Gửi Gmail Cảnh báo Học vụ (@recipients.Count sinh viên)
                         </h5>
                         <small class="opacity-75">Tự động cá nhân hóa tên, số liệu điểm danh &amp; nguy cơ cho từng sinh viên</small>
                     </div>
@@ -205,7 +333,7 @@
                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-3 rounded-3 bg-light border mb-4">
                         <div class="d-flex align-items-center gap-2">
                             <span class="badge bg-white text-danger border p-2 rounded-circle">
-                                <i class="bi bi-google fs-6"></i>
+                                <i class="ph-bold ph-google-logo fs-6"></i>
                             </span>
                             <div>
                                 <div class="text-muted" style="font-size: 0.75rem;">Gmail gửi đi (cố định)</div>
@@ -216,13 +344,13 @@
                             @if (!string.IsNullOrWhiteSpace(smtpEmail) && hasSmtpPassword)
                             {
                                 <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
-                                    <i class="bi bi-check-circle-fill me-1"></i> Sẵn sàng gửi trực tiếp
+                                    <i class="ph-fill ph-check-circle me-1"></i> Sẵn sàng gửi trực tiếp
                                 </span>
                             }
                             else
                             {
                                 <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-2">
-                                    <i class="bi bi-exclamation-triangle-fill me-1"></i> Chưa nhập Smtp__AppPassword trong .env
+                                    <i class="ph-fill ph-warning me-1"></i> Chưa nhập Smtp__AppPassword trong .env
                                 </span>
                             }
                         </div>
@@ -233,19 +361,19 @@
                         <div class="col-lg-5 d-flex flex-column gap-3">
                             <div>
                                 <label class="form-label fw-semibold small text-uppercase text-muted mb-2">
-                                    <i class="bi bi-people-fill me-1 text-primary"></i>
-                                    Danh sách người nhận (@Model.Count email đã đăng ký)
+                                    <i class="ph-duotone ph-users me-1 text-primary"></i>
+                                    Danh sách người nhận (@recipients.Count email đã đăng ký)
                                 </label>
                                 <div class="border rounded-3 bg-white" style="max-height: 230px; overflow-y: auto;">
                                     <ul class="list-group list-group-flush">
-                                        @foreach (var sv in Model)
+                                        @foreach (var sv in recipients)
                                         {
                                             var riskPct = (int)Math.Round(sv.RiskProbability * 100);
                                             <li class="list-group-item d-flex justify-content-between align-items-center py-2 px-3">
                                                 <div class="text-truncate me-2">
                                                     <div class="fw-semibold small text-truncate">@sv.FullName <span class="text-muted fw-normal">(@sv.StudentCode)</span></div>
                                                     <div class="text-muted text-truncate" style="font-size: 0.76rem;">
-                                                        <i class="bi bi-envelope me-1"></i>@sv.Email
+                                                        <i class="ph ph-envelope-simple me-1"></i>@sv.Email
                                                     </div>
                                                 </div>
                                                 <span class="badge rounded-pill @(sv.RiskLevel == GNN_EduGuard.Models.RiskLevel.HighRisk ? "bg-danger-subtle text-danger" : (sv.RiskLevel == GNN_EduGuard.Models.RiskLevel.Moderate ? "bg-warning-subtle text-warning-emphasis" : "bg-success-subtle text-success"))">
@@ -259,7 +387,7 @@
 
                             <div>
                                 <label for="advisorNoteInput" class="form-label fw-semibold small text-uppercase text-muted mb-1">
-                                    <i class="bi bi-chat-left-text me-1 text-primary"></i>
+                                    <i class="ph-duotone ph-chat-centered-text me-1 text-primary"></i>
                                     Lời nhắn thêm của Cố vấn (Tùy chọn)
                                 </label>
                                 <textarea id="advisorNoteInput" name="advisorNote" class="form-control" rows="4"
@@ -274,13 +402,13 @@
                         <div class="col-lg-7">
                             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                                 <label class="form-label fw-semibold small text-uppercase text-muted mb-0">
-                                    <i class="bi bi-eye-fill me-1 text-primary"></i>
+                                    <i class="ph-duotone ph-eye me-1 text-primary"></i>
                                     Xem trước nội dung email cá nhân hóa
                                 </label>
                                 <select id="previewStudentSelect" class="form-select form-select-sm w-auto">
-                                    @for (int i = 0; i < Model.Count; i++)
+                                    @for (int i = 0; i < recipients.Count; i++)
                                     {
-                                        <option value="@i">@Model[i].StudentCode - @Model[i].FullName</option>
+                                        <option value="@i">@recipients[i].StudentCode - @recipients[i].FullName</option>
                                     }
                                 </select>
                             </div>
@@ -301,11 +429,13 @@
                                         Hệ thống Cảnh báo Sớm <strong>GNN-EduGuard</strong> ghi nhận tình hình học tập hiện tại của bạn đang ở mức:
                                         <span id="pvRiskBadge" class="badge rounded-pill"></span>
                                     </p>
+                                    <p id="pvOutcomes"></p>
                                     <table class="table table-sm table-bordered mb-2" style="font-size: 0.8rem;">
                                         <tbody>
                                             <tr><td class="text-muted">Chuyên cần (Điểm danh)</td><td class="fw-semibold" id="pvAttendance"></td></tr>
+                                            <tr><td>Điểm trung bình bài tập</td><td id="pvGrade"></td></tr>
                                             <tr><td class="text-muted">GPA trước</td><td class="fw-semibold" id="pvGpa"></td></tr>
-                                            <tr><td class="text-muted">Tương tác học liệu VLE</td><td class="fw-semibold" id="pvClicks"></td></tr>
+                                            <tr><td class="text-muted">Số lượng bài tập đã làm</td><td class="fw-semibold" id="pvClicks"></td></tr>
                                             <tr><td class="text-muted">Tỷ lệ nộp bài muộn</td><td class="fw-semibold" id="pvLate"></td></tr>
                                             <tr><td class="text-muted">Yếu tố rủi ro chính</td><td id="pvFactor"></td></tr>
                                         </tbody>
@@ -329,7 +459,7 @@
                 <div class="modal-footer bg-light">
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
                     <button type="submit" class="btn btn-danger fw-semibold px-4" id="sendBulkEmailBtn">
-                        <i class="bi bi-send-fill me-1"></i> Gửi Gmail tới @Model.Count sinh viên
+                        <i class="ph-fill ph-paper-plane-right me-1"></i> Gửi Gmail tới @recipients.Count sinh viên
                     </button>
                 </div>
             </form>
@@ -340,14 +470,16 @@
 @section Scripts {
     <script>
         (function () {
-            const students = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(sv => new {
+            const students = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(recipients.Select(sv => new {
                 sv.FullName,
                 sv.StudentCode,
                 sv.Email,
                 sv.ClassName,
-                Attendance = $"{sv.AttendedSessions}/{sv.TotalSessions} buổi ({(int)Math.Round(sv.AttendanceRate * 100)}%), vắng {sv.AbsentSessions} buổi",
-                Gpa = sv.GpaBefore.ToString("F2"),
-                Clicks = $"{sv.TotalVleClicks} clicks",
+                Attendance = $"{GNN_EduGuard.Services.AttendanceProgress.FormatNum(sv.AttendedSessions)}/{sv.TotalSessions} buổi",
+                Grade = $"{(Grades.ExactAverage(sv.Id) ?? sv.AssignmentGrade):0.##}/10",
+                Outcomes = sv.OutcomeRisks?.Description ?? "Chưa đủ số liệu để AI phân tích riêng nguy cơ nghỉ học và trượt môn.",
+                Gpa = $"{sv.GpaBefore:F2} (Kỳ gần nhất: {sv.LatestSemesterGpa:F2})",
+                Clicks = $"{Grades.ReadCompletion(sv.Id, sv.ClassName, sv.CompletedAssignments, sv.TotalAssignments).Completed}/{Grades.ReadCompletion(sv.Id, sv.ClassName, sv.CompletedAssignments, sv.TotalAssignments).Total} bài",
                 Late = $"{(int)Math.Round(sv.LateSubmissionRate * 100)}%",
                 RiskPct = $"{(int)Math.Round(sv.RiskProbability * 100)}%",
                 RiskLevel = sv.RiskLevel == GNN_EduGuard.Models.RiskLevel.HighRisk ? "Nguy cơ cao"
@@ -375,6 +507,8 @@
                 document.getElementById('pvCode').textContent = s.StudentCode;
                 document.getElementById('pvClass').textContent = s.ClassName;
                 document.getElementById('pvAttendance').textContent = s.Attendance;
+                document.getElementById('pvGrade').textContent = s.Grade;
+                document.getElementById('pvOutcomes').textContent = s.Outcomes;
                 document.getElementById('pvGpa').textContent = s.Gpa;
                 document.getElementById('pvClicks').textContent = s.Clicks;
                 document.getElementById('pvLate').textContent = s.Late;

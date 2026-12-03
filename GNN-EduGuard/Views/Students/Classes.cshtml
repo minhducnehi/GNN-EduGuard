@@ -1,0 +1,347 @@
+@model List<GNN_EduGuard.Models.ViewModels.ClassOverviewItem>
+@{
+    ViewData["Title"] = "Danh sách Lớp học";
+    var isAdmin = User.IsInRole("Admin");
+    var allAdvisors = ViewBag.AllAdvisors as IReadOnlyList<GNN_EduGuard.Services.AppUserAccount> ?? [];
+    var totalStudentsAll = Model.Sum(c => c.TotalStudents);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">
+            <i class="ph-duotone ph-chalkboard text-primary me-2"></i>Danh sách lớp học
+        </h3>
+        <p class="text-muted mb-0">
+            Chọn một lớp học phần để xem riêng danh sách sinh viên, tải bảng danh sách SV lên lớp và quản lý chuyên cần từng lớp độc lập.
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#createClassModal">
+                <i class="ph-bold ph-plus me-1"></i> Thêm lớp học mới
+        </button>
+        @if (isAdmin)
+        {
+            <a asp-action="AdvisorPermissions" class="btn btn-primary">
+                <i class="ph-duotone ph-user-gear me-1"></i> Phân quyền giảng viên
+            </a>
+        }
+        else
+        {
+            <a href="/api/portal/students/roster-template" class="btn btn-outline-primary">
+                <i class="ph-duotone ph-download-simple me-1"></i> Tải Excel mẫu (.xlsx)
+            </a>
+        }
+    </div>
+</div>
+
+<!-- Tổng quan nhanh -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-4">
+        <div class="card p-3 h-100">
+            <span class="text-muted small text-uppercase fw-semibold">Số lớp @(isAdmin ? "toàn hệ thống" : "đang phụ trách")</span>
+            <h2 class="fw-bold mt-2 mb-0 text-primary">@Model.Count</h2>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card p-3 h-100">
+            <span class="text-muted small text-uppercase fw-semibold">Tổng sinh viên trong các lớp</span>
+            <h2 class="fw-bold mt-2 mb-0">@totalStudentsAll</h2>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card p-3 h-100">
+            <span class="text-muted small text-uppercase fw-semibold">SV cần lưu ý / nguy cơ cao</span>
+            <h2 class="fw-bold mt-2 mb-0 text-danger">@Model.Sum(c => c.HighRiskCount + c.ModerateRiskCount)</h2>
+        </div>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card p-5 text-center">
+        <div class="eg-empty-state">
+            <div class="eg-empty-icon"><i class="ph-duotone ph-chalkboard-simple"></i></div>
+            <h5 class="fw-bold mb-1">Chưa có lớp học nào được phân công</h5>
+            <p class="text-muted small mb-0">
+                @(isAdmin
+                    ? "Nhấn nút 'Thêm lớp học mới' ở góc trên để khởi tạo lớp học phần đầu tiên."
+                    : "Nhấn 'Thêm lớp học mới' để tạo lớp và tải danh sách sinh viên, hoặc liên hệ Admin để được phân quyền lớp có sẵn.")
+            </p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var cls in Model)
+        {
+            var advisorNames = cls.Advisors.Length > 0
+                ? string.Join(", ", cls.Advisors.Select(a => a.DisplayName))
+                : "Chưa phân công giảng viên";
+            var advisorUsersCsv = string.Join(",", cls.Advisors.Select(a => a.Username));
+
+            <div class="col-md-6 col-xl-4">
+                <div class="card eg-card-interactive p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                            <div>
+                                <span class="badge eg-badge-normal px-3 py-2 rounded-pill fs-6 fw-bold">
+                                    <i class="ph-duotone ph-users-four me-1"></i> @cls.ClassName
+                                </span>
+                            </div>
+                            <span class="badge bg-light text-dark border px-2 py-1">
+                                <strong>@cls.TotalStudents</strong> sinh viên
+                            </span>
+                        </div>
+
+                        <div class="p-2 px-3 rounded-3 bg-light border mb-3 small">
+                            <div class="d-flex justify-content-between align-items-center gap-2">
+                                <div class="text-truncate">
+                                    <span class="text-muted d-block" style="font-size: 0.74rem;">Giảng viên / Cố vấn phụ trách</span>
+                                    <strong class="@(cls.Advisors.Length == 0 ? "text-warning" : "")">@advisorNames</strong>
+                                </div>
+                                @if (isAdmin)
+                                {
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-secondary flex-shrink-0 btn-assign-advisor"
+                                            data-class="@cls.ClassName"
+                                            data-advisors="@advisorUsersCsv"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#assignAdvisorModal"
+                                            title="Phân quyền giảng viên cho lớp @cls.ClassName">
+                                        <i class="ph-bold ph-user-plus"></i> Gán GV
+                                    </button>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 mb-3 small">
+                            <span class="badge badge-high-risk rounded-pill px-2 py-1">
+                                Nguy cơ cao: @cls.HighRiskCount
+                            </span>
+                            <span class="badge badge-moderate rounded-pill px-2 py-1">
+                                Nguy cơ vừa: @cls.ModerateRiskCount
+                            </span>
+                            <span class="badge badge-safe rounded-pill px-2 py-1">
+                                An toàn: @cls.SafeCount
+                            </span>
+                            @if (cls.UnassessedCount > 0)
+                            {
+                                <span class="badge bg-secondary-subtle text-secondary-emphasis border rounded-pill px-2 py-1">
+                                    Mới nhập: @cls.UnassessedCount
+                                </span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 pt-3 border-top mt-2">
+                        <a asp-action="Index" asp-route-classFilter="@cls.ClassName" class="btn btn-primary flex-grow-1 fw-semibold">
+                            <i class="ph-bold ph-arrow-right me-1"></i> Xem sinh viên lớp (@cls.TotalStudents)
+                        </a>
+                        <button type="button"
+                                class="btn btn-outline-primary btn-upload-class-roster"
+                                data-class="@cls.ClassName"
+                                data-bs-toggle="modal"
+                                data-bs-target="#uploadClassRosterModal"
+                                title="Tải danh sách sinh viên (.xlsx) vào lớp @cls.ClassName">
+                            <i class="ph-bold ph-upload-simple me-1"></i> Tải SV lên
+                        </button>
+                        <button type="button" class="btn btn-outline-danger btn-delete-class"
+                                data-class="@cls.ClassName" data-students="@cls.TotalStudents"
+                                data-bs-toggle="modal" data-bs-target="#deleteClassModal">
+                            <i class="ph-bold ph-trash me-1"></i> Xóa lớp
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<div class="modal fade" id="deleteClassModal" tabindex="-1" aria-labelledby="deleteClassLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form asp-action="DeleteClass" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="deleteClassName" name="className" />
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="deleteClassLabel">Xóa lớp học</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Bạn muốn xóa lớp <strong id="deleteClassDisplay"></strong> (<span id="deleteClassStudents"></span> sinh viên)?</p>
+                    <p class="text-danger mb-0" id="deleteClassWarning">Chỉ có thể xóa lớp trống, chưa có sinh viên, điểm danh hoặc điểm kiểm tra. Thao tác này sẽ gỡ phân công giảng viên của lớp.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-danger">Xác nhận xóa lớp</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Tải danh sách sinh viên lên lớp được chọn (Dành cho cả Giáo viên & Admin) -->
+<div class="modal fade" id="uploadClassRosterModal" tabindex="-1" aria-labelledby="uploadClassRosterLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form asp-action="ImportRoster" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="returnTo" value="class-students" />
+                <div class="modal-header border-bottom">
+                    <div>
+                        <h5 class="modal-title fw-bold" id="uploadClassRosterLabel">
+                            <i class="ph-duotone ph-user-plus text-primary me-1"></i> Tải danh sách sinh viên vào lớp
+                        </h5>
+                        <small class="text-muted">Hỗ trợ tệp Excel (.xlsx) có cột <strong>MSSV</strong>, <strong>Họ và tên</strong> (Email, GPA và cột Lớp là tùy chọn).</small>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body d-flex flex-column gap-3">
+                    <div>
+                        <label class="form-label fw-semibold small">Lớp nhận danh sách</label>
+                        <input type="text" id="uploadTargetClassInput" name="targetClassName" class="form-control fw-bold text-primary" readonly required />
+                    </div>
+                    <div>
+                        <label class="form-label fw-semibold small">Chọn tệp danh sách sinh viên (.xlsx, tối đa 5 MB)</label>
+                        <input type="file" name="workbook" class="form-control" accept=".xlsx" required />
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center small">
+                        <span class="text-muted">Chưa có biểu mẫu chuẩn?</span>
+                        <a href="/api/portal/students/roster-template" class="fw-semibold">
+                            <i class="ph-bold ph-download-simple me-1"></i>Tải tệp Excel mẫu (.xlsx)
+                        </a>
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary fw-semibold">
+                        <i class="ph-bold ph-upload-simple me-1"></i> Tải lên &amp; Mở danh sách lớp
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+    <!-- Modal: Thêm lớp học mới -->
+    <div class="modal fade" id="createClassModal" tabindex="-1" aria-labelledby="createClassModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <form asp-action="CreateClass" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnTo" value="classes" />
+                    <div class="modal-header border-bottom">
+                        <h5 class="modal-title fw-bold" id="createClassModalLabel">
+                            <i class="ph-duotone ph-plus-circle text-primary me-1"></i> Thêm lớp học phần mới
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+                    <div class="modal-body d-flex flex-column gap-3">
+                        <div>
+                            <label class="form-label fw-semibold small">Mã / Tên lớp học</label>
+                            <input type="text" name="className" class="form-control" placeholder="Ví dụ: CNTT-K24A" maxlength="40" required />
+                        </div>
+                        @if (isAdmin)
+                        {
+                        <div>
+                            <label class="form-label fw-semibold small">Phân công ngay cho Giảng viên (tùy chọn)</label>
+                            <select name="advisorUsername" class="form-select">
+                                <option value="">-- Chọn sau --</option>
+                                @foreach (var adv in allAdvisors)
+                                {
+                                    <option value="@adv.Username">@adv.DisplayName (@adv.Username)</option>
+                                }
+                            </select>
+                        </div>
+                        }
+                        else
+                        {
+                            <p class="small text-muted mb-0">Bạn sẽ phụ trách lớp vừa tạo và có thể tải danh sách sinh viên vào lớp.</p>
+                        }
+                    </div>
+                    <div class="modal-footer border-top">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-primary fw-semibold">Tạo lớp học</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+@if (isAdmin)
+{
+    <!-- Modal Admin: Gán nhanh Giảng viên phụ trách cho Lớp -->
+    <div class="modal fade" id="assignAdvisorModal" tabindex="-1" aria-labelledby="assignAdvisorModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <form asp-action="AssignClassAdvisors" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnTo" value="classes" />
+                    <input type="hidden" id="assignModalClassName" name="className" />
+                    <div class="modal-header border-bottom">
+                        <div>
+                            <h5 class="modal-title fw-bold" id="assignAdvisorModalLabel">
+                                Phân quyền giảng viên phụ trách lớp <span id="assignModalClassLabel" class="text-primary"></span>
+                            </h5>
+                            <small class="text-muted">Chọn một hoặc nhiều giảng viên được quyền xem và nhập dữ liệu cho lớp này.</small>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+                    <div class="modal-body d-flex flex-column gap-2">
+                        @foreach (var adv in allAdvisors)
+                        {
+                            <label class="d-flex align-items-center gap-2 p-2 rounded-3 border bg-light-subtle cursor-pointer">
+                                <input type="checkbox" class="form-check-input m-0 assign-advisor-chk"
+                                       name="advisorUsernames" value="@adv.Username" />
+                                <div>
+                                    <div class="fw-semibold small">@adv.DisplayName</div>
+                                    <small class="text-muted">Tài khoản: <code>@adv.Username</code> &bull; @adv.Email</small>
+                                </div>
+                            </label>
+                        }
+                    </div>
+                    <div class="modal-footer border-top">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-primary fw-semibold">Lưu phân quyền</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.btn-delete-class').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.getElementById('deleteClassName').value = btn.dataset.class;
+                document.getElementById('deleteClassDisplay').textContent = btn.dataset.class;
+                document.getElementById('deleteClassStudents').textContent = btn.dataset.students;
+            });
+        });
+
+        document.querySelectorAll('.btn-upload-class-roster').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const cls = btn.getAttribute('data-class') || '';
+                const input = document.getElementById('uploadTargetClassInput');
+                if (input) input.value = cls;
+            });
+        });
+
+        document.querySelectorAll('.btn-assign-advisor').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const cls = btn.getAttribute('data-class') || '';
+                const assigned = (btn.getAttribute('data-advisors') || '')
+                    .split(',')
+                    .map(s => s.trim().toLowerCase())
+                    .filter(Boolean);
+                document.getElementById('assignModalClassName').value = cls;
+                document.getElementById('assignModalClassLabel').textContent = cls;
+                document.querySelectorAll('.assign-advisor-chk').forEach(chk => {
+                    chk.checked = assigned.includes((chk.value || '').toLowerCase());
+                });
+            });
+        });
+    </script>
+}

@@ -9,7 +9,7 @@ import torch
 
 from gnn.baseline import calibrate_threshold, compute_metrics, FEATURE_COLS
 from gnn.build_graph import STUDENT_FEATURE_COLS, PROCESSED_DIR
-from gnn.temporal_model import TemporalHGTModel, SEQ_DIM
+from gnn.temporal_model import TemporalHGTModel, SEQ_DIM, attendance_channels
 
 MODELS_DIR = os.path.abspath(os.path.join(PROCESSED_DIR, "..", "..", "models"))
 
@@ -42,9 +42,9 @@ def weekly_seq():
 # ---------------- Feature engineering ----------------
 
 def test_student_features_include_active_days(graph, features_df):
-    assert graph["student"].x.size(1) == len(STUDENT_FEATURE_COLS) == 8
+    assert graph["student"].x.size(1) == len(STUDENT_FEATURE_COLS) == 10
     assert STUDENT_FEATURE_COLS == FEATURE_COLS  # tabular baselines & GNN use identical features
-    assert {"active_days", "active_days_norm"} <= set(features_df.columns)
+    assert {"active_days", "active_days_norm", "gpa_cumulative_norm", "gpa_latest_norm"} <= set(features_df.columns)
     x7 = graph["student"].x[:, 7].numpy()
     assert np.allclose(x7, features_df["active_days_norm"].values, atol=1e-4)
     assert x7.min() >= 0.0 and x7.max() <= 1.0
@@ -59,6 +59,9 @@ def test_active_days_cap_fitted_on_train(features_df):
 
 def test_splits_are_disjoint_and_stratified(graph):
     s = graph["student"]
+    assert s.num_nodes == 3000
+    assert ("student", "peer_similar", "student") in graph.edge_types
+    assert graph[("student", "peer_similar", "student")].edge_index.size(1) >= 3000
     assert not (s.train_mask & s.val_mask).any()
     assert not (s.train_mask & s.test_mask).any()
     assert not (s.val_mask & s.test_mask).any()
@@ -117,11 +120,21 @@ def test_benchmark_and_importance_artifacts():
 
     with open(os.path.join(PROCESSED_DIR, "feature_importance.json"), encoding="utf-8") as f:
         fi = json.load(f)
+    assert "GNN HGT" in fi["model"]
     keys = [it["feature_key"] for it in fi["features"]]
     assert sorted(keys) == sorted(FEATURE_COLS)
     perms = [it["permutation_importance"] for it in fi["features"]]
     assert perms == sorted(perms, reverse=True)
+    assert sum(it["gnn_ig_importance"] for it in fi["features"]) == pytest.approx(1.0, abs=1e-2)
 
     with open(os.path.join(PROCESSED_DIR, "baseline_best_params.json"), encoding="utf-8") as f:
         params = json.load(f)
     assert {"n_estimators", "max_depth"} <= set(params["Random Forest"])
+
+
+def test_partial_term_and_consecutive_full_absences():
+    channels = attendance_channels([(1, 1, 1), (2, 1, 0), (3, 1, 0), (4, 2, 1)], 8)
+    assert channels[2, 3:].tolist() == [1, 0]
+    assert channels[3].tolist() == pytest.approx([2 / 5, 5 / 9, 3 / 9, 1, 1])
+    assert channels[7].tolist() == channels[3].tolist()
+    assert attendance_channels([(1, 1, 0), (3, 1, 0)], 3)[-1, 3] == 0

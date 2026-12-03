@@ -1,0 +1,460 @@
+{
+  "data_source": {
+    "source": "OULAD archive",
+    "causal_pipeline_version": 2,
+    "synthetic": false,
+    "students": 3000,
+    "sampling_seed": 42,
+    "prior_gpa": "unavailable; missing sentinel 0 only inside model tensors",
+    "classroom_attendance": "unavailable; no simulated attendance records",
+    "score_publication_time": "unavailable; exclude grades from temporal snapshots",
+    "vle_sampling": "catalog first420 sites; earliest event per observed student-week",
+    "limitations": [
+      "VLE click totals are sampled, not full engagement counts",
+      "Canonical presentation per module; not a chronological holdout"
+    ]
+  },
+  "dataset_n": 3000,
+  "test_n": 210,
+  "split_strategy": "course_holdout",
+  "models": {
+    "static": {
+      "n": 210,
+      "positive_count": 85,
+      "precision": 0.7217391304347827,
+      "recall": 0.9764705882352941,
+      "brier": 0.1442168802022934,
+      "mean_predicted_risk": 0.6398850083351135,
+      "observed_risk": 0.40476190476190477,
+      "roc_auc": 0.9783529411764705,
+      "threshold": 0.54,
+      "recall_95pct_bootstrap_ci": [
+        0.9399939759036144,
+        1.0
+      ],
+      "subgroups": {
+        "gender_code": {
+          "0.0": {
+            "n": 44,
+            "positive_count": 23,
+            "precision": 0.8461538461538461,
+            "recall": 0.9565217391304348,
+            "brier": 0.10127630084753036,
+            "mean_predicted_risk": 0.6899169087409973,
+            "observed_risk": 0.5227272727272727,
+            "roc_auc": 0.9834368530020704
+          },
+          "1.0": {
+            "n": 166,
+            "positive_count": 62,
+            "precision": 0.6853932584269663,
+            "recall": 0.9838709677419355,
+            "brier": 0.1555987149477005,
+            "mean_predicted_risk": 0.6266235709190369,
+            "observed_risk": 0.37349397590361444,
+            "roc_auc": 0.977047146401985
+          }
+        },
+        "code_module": {
+          "GGG": {
+            "n": 210,
+            "positive_count": 85,
+            "precision": 0.7217391304347827,
+            "recall": 0.9764705882352941,
+            "brier": 0.1442168802022934,
+            "mean_predicted_risk": 0.6398850083351135,
+            "observed_risk": 0.40476190476190477,
+            "roc_auc": 0.9783529411764705
+          }
+        }
+      },
+      "outcomes": {
+        "Distinction": {
+          "n": 36,
+          "flagged_count": 6,
+          "flagged_rate": 0.16666666666666666
+        },
+        "Fail": {
+          "n": 50,
+          "flagged_count": 48,
+          "flagged_rate": 0.96
+        },
+        "Pass": {
+          "n": 89,
+          "flagged_count": 26,
+          "flagged_rate": 0.29213483146067415
+        },
+        "Withdrawn": {
+          "n": 35,
+          "flagged_count": 35,
+          "flagged_rate": 1.0
+        }
+      }
+    },
+    "week_2": {
+      "n": 210,
+      "positive_count": 85,
+      "precision": 0.40476190476190477,
+      "recall": 1.0,
+      "brier": 0.27389007806777954,
+      "mean_predicted_risk": 0.5872129201889038,
+      "observed_risk": 0.40476190476190477,
+      "roc_auc": 0.5184000000000001,
+      "threshold": 0.45,
+      "recall_95pct_bootstrap_ci": [
+        1.0,
+        1.0
+      ],
+      "subgroups": {
+        "gender_code": {
+          "0.0": {
+            "n": 44,
+            "positive_count": 23,
+            "precision": 0.5227272727272727,
+            "recall": 1.0,
+            "brier": 0.2541559338569641,
+            "mean_predicted_risk": 0.5877897143363953,
+            "observed_risk": 0.5227272727272727,
+            "roc_auc": 0.3799171842650103
+          },
+          "1.0": {
+            "n": 166,
+            "positive_count": 62,
+            "precision": 0.37349397590361444,
+            "recall": 1.0,
+            "brier": 0.2791208326816559,
+            "mean_predicted_risk": 0.5870600342750549,
+            "observed_risk": 0.37349397590361444,
+            "roc_auc": 0.5523418114143921
+          }
+        },
+        "code_module": {
+          "GGG": {
+            "n": 210,
+            "positive_count": 85,
+            "precision": 0.40476190476190477,
+            "recall": 1.0,
+            "brier": 0.27389007806777954,
+            "mean_predicted_risk": 0.5872129201889038,
+            "observed_risk": 0.40476190476190477,
+            "roc_auc": 0.5184000000000001
+          }
+        }
+      },
+      "outcomes": {
+        "Distinction": {
+          "n": 36,
+          "flagged_count": 36,
+          "flagged_rate": 1.0
+        },
+        "Fail": {
+          "n": 50,
+          "flagged_count": 50,
+          "flagged_rate": 1.0
+        },
+        "Pass": {
+          "n": 89,
+          "flagged_count": 89,
+          "flagged_rate": 1.0
+        },
+        "Withdrawn": {
+          "n": 35,
+          "flagged_count": 35,
+          "flagged_rate": 1.0
+        }
+      }
+    },
+    "week_4": {
+      "n": 210,
+      "positive_count": 85,
+      "precision": 0.40476190476190477,
+      "recall": 1.0,
+      "brier": 0.26879844069480896,
+      "mean_predicted_risk": 0.5745701193809509,
+      "observed_risk": 0.40476190476190477,
+      "roc_auc": 0.5257411764705883,
+      "threshold": 0.45,
+      "recall_95pct_bootstrap_ci": [
+        1.0,
+        1.0
+      ],
+      "subgroups": {
+        "gender_code": {
+          "0.0": {
+            "n": 44,
+            "positive_count": 23,
+            "precision": 0.5227272727272727,
+            "recall": 1.0,
+            "brier": 0.25277355313301086,
+            "mean_predicted_risk": 0.5759934782981873,
+            "observed_risk": 0.5227272727272727,
+            "roc_auc": 0.3799171842650103
+          },
+          "1.0": {
+            "n": 166,
+            "positive_count": 62,
+            "precision": 0.37349397590361444,
+            "recall": 1.0,
+            "brier": 0.27304601669311523,
+            "mean_predicted_risk": 0.5741928219795227,
+            "observed_risk": 0.37349397590361444,
+            "roc_auc": 0.56087158808933
+          }
+        },
+        "code_module": {
+          "GGG": {
+            "n": 210,
+            "positive_count": 85,
+            "precision": 0.40476190476190477,
+            "recall": 1.0,
+            "brier": 0.26879844069480896,
+            "mean_predicted_risk": 0.5745701193809509,
+            "observed_risk": 0.40476190476190477,
+            "roc_auc": 0.5257411764705883
+          }
+        }
+      },
+      "outcomes": {
+        "Distinction": {
+          "n": 36,
+          "flagged_count": 36,
+          "flagged_rate": 1.0
+        },
+        "Fail": {
+          "n": 50,
+          "flagged_count": 50,
+          "flagged_rate": 1.0
+        },
+        "Pass": {
+          "n": 89,
+          "flagged_count": 89,
+          "flagged_rate": 1.0
+        },
+        "Withdrawn": {
+          "n": 35,
+          "flagged_count": 35,
+          "flagged_rate": 1.0
+        }
+      }
+    },
+    "week_8": {
+      "n": 210,
+      "positive_count": 85,
+      "precision": 0.40476190476190477,
+      "recall": 1.0,
+      "brier": 0.24316072463989258,
+      "mean_predicted_risk": 0.5366616249084473,
+      "observed_risk": 0.40476190476190477,
+      "roc_auc": 0.7031529411764706,
+      "threshold": 0.45,
+      "recall_95pct_bootstrap_ci": [
+        1.0,
+        1.0
+      ],
+      "subgroups": {
+        "gender_code": {
+          "0.0": {
+            "n": 44,
+            "positive_count": 23,
+            "precision": 0.5227272727272727,
+            "recall": 1.0,
+            "brier": 0.2405645251274109,
+            "mean_predicted_risk": 0.5471584796905518,
+            "observed_risk": 0.5227272727272727,
+            "roc_auc": 0.5672877846790889
+          },
+          "1.0": {
+            "n": 166,
+            "positive_count": 62,
+            "precision": 0.37349397590361444,
+            "recall": 1.0,
+            "brier": 0.24384884536266327,
+            "mean_predicted_risk": 0.5338793396949768,
+            "observed_risk": 0.37349397590361444,
+            "roc_auc": 0.7320099255583126
+          }
+        },
+        "code_module": {
+          "GGG": {
+            "n": 210,
+            "positive_count": 85,
+            "precision": 0.40476190476190477,
+            "recall": 1.0,
+            "brier": 0.24316072463989258,
+            "mean_predicted_risk": 0.5366616249084473,
+            "observed_risk": 0.40476190476190477,
+            "roc_auc": 0.7031529411764706
+          }
+        }
+      },
+      "outcomes": {
+        "Distinction": {
+          "n": 36,
+          "flagged_count": 36,
+          "flagged_rate": 1.0
+        },
+        "Fail": {
+          "n": 50,
+          "flagged_count": 50,
+          "flagged_rate": 1.0
+        },
+        "Pass": {
+          "n": 89,
+          "flagged_count": 89,
+          "flagged_rate": 1.0
+        },
+        "Withdrawn": {
+          "n": 35,
+          "flagged_count": 35,
+          "flagged_rate": 1.0
+        }
+      }
+    },
+    "week_12": {
+      "n": 210,
+      "positive_count": 85,
+      "precision": 0.40476190476190477,
+      "recall": 1.0,
+      "brier": 0.19106146693229675,
+      "mean_predicted_risk": 0.5385891199111938,
+      "observed_risk": 0.40476190476190477,
+      "roc_auc": 0.8097882352941177,
+      "threshold": 0.45,
+      "recall_95pct_bootstrap_ci": [
+        1.0,
+        1.0
+      ],
+      "subgroups": {
+        "gender_code": {
+          "0.0": {
+            "n": 44,
+            "positive_count": 23,
+            "precision": 0.5227272727272727,
+            "recall": 1.0,
+            "brier": 0.21486173570156097,
+            "mean_predicted_risk": 0.5406100749969482,
+            "observed_risk": 0.5227272727272727,
+            "roc_auc": 0.6366459627329191
+          },
+          "1.0": {
+            "n": 166,
+            "positive_count": 62,
+            "precision": 0.37349397590361444,
+            "recall": 1.0,
+            "brier": 0.18475297093391418,
+            "mean_predicted_risk": 0.5380535125732422,
+            "observed_risk": 0.37349397590361444,
+            "roc_auc": 0.8622828784119108
+          }
+        },
+        "code_module": {
+          "GGG": {
+            "n": 210,
+            "positive_count": 85,
+            "precision": 0.40476190476190477,
+            "recall": 1.0,
+            "brier": 0.19106146693229675,
+            "mean_predicted_risk": 0.5385891199111938,
+            "observed_risk": 0.40476190476190477,
+            "roc_auc": 0.8097882352941177
+          }
+        }
+      },
+      "outcomes": {
+        "Distinction": {
+          "n": 36,
+          "flagged_count": 36,
+          "flagged_rate": 1.0
+        },
+        "Fail": {
+          "n": 50,
+          "flagged_count": 50,
+          "flagged_rate": 1.0
+        },
+        "Pass": {
+          "n": 89,
+          "flagged_count": 89,
+          "flagged_rate": 1.0
+        },
+        "Withdrawn": {
+          "n": 35,
+          "flagged_count": 35,
+          "flagged_rate": 1.0
+        }
+      }
+    },
+    "week_16": {
+      "n": 210,
+      "positive_count": 85,
+      "precision": 0.8108108108108109,
+      "recall": 0.7058823529411765,
+      "brier": 0.18195946514606476,
+      "mean_predicted_risk": 0.5324506163597107,
+      "observed_risk": 0.40476190476190477,
+      "roc_auc": 0.7914823529411764,
+      "threshold": 0.45,
+      "recall_95pct_bootstrap_ci": [
+        0.6049310938845823,
+        0.7971106219042378
+      ],
+      "subgroups": {
+        "gender_code": {
+          "0.0": {
+            "n": 44,
+            "positive_count": 23,
+            "precision": 0.7058823529411765,
+            "recall": 0.5217391304347826,
+            "brier": 0.21266895532608032,
+            "mean_predicted_risk": 0.5363876819610596,
+            "observed_risk": 0.5227272727272727,
+            "roc_auc": 0.6459627329192547
+          },
+          "1.0": {
+            "n": 166,
+            "positive_count": 62,
+            "precision": 0.8421052631578947,
+            "recall": 0.7741935483870968,
+            "brier": 0.17381960153579712,
+            "mean_predicted_risk": 0.5314071178436279,
+            "observed_risk": 0.37349397590361444,
+            "roc_auc": 0.8434398263027295
+          }
+        },
+        "code_module": {
+          "GGG": {
+            "n": 210,
+            "positive_count": 85,
+            "precision": 0.8108108108108109,
+            "recall": 0.7058823529411765,
+            "brier": 0.18195946514606476,
+            "mean_predicted_risk": 0.5324506163597107,
+            "observed_risk": 0.40476190476190477,
+            "roc_auc": 0.7914823529411764
+          }
+        }
+      },
+      "outcomes": {
+        "Distinction": {
+          "n": 36,
+          "flagged_count": 2,
+          "flagged_rate": 0.05555555555555555
+        },
+        "Fail": {
+          "n": 50,
+          "flagged_count": 28,
+          "flagged_rate": 0.56
+        },
+        "Pass": {
+          "n": 89,
+          "flagged_count": 12,
+          "flagged_rate": 0.1348314606741573
+        },
+        "Withdrawn": {
+          "n": 35,
+          "flagged_count": 32,
+          "flagged_rate": 0.9142857142857143
+        }
+      }
+    }
+  }
+}

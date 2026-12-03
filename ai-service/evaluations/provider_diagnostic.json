@@ -1,0 +1,13 @@
+{
+  "model": "gemini-3.6-flash",
+  "synthetic_only": true,
+  "http_status": 503,
+  "json_type": "dict",
+  "top_level_keys": [
+    "error"
+  ],
+  "candidates_type": "NoneType",
+  "answers": [],
+  "usage": null,
+  "latency_seconds": 1.754
+}

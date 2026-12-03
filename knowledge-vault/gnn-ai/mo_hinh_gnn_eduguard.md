@@ -19,7 +19,7 @@ aliases:
   - `(Quiz)-[:TESTS]->(Concept)` (liên kết tới [[mon-hoc/concept_con_tro_de_quy|Con trỏ & Đệ quy]] và [[mon-hoc/concept_cay_va_do_thi|Cây & Đồ thị]])
 
 ## 2. Cơ chế Đồng bộ Vector ChromaDB sang Obsidian Graph View
-- Hệ thống sử dụng `ObsidianVectorStore` (ChromaDB) kết hợp vector 768 chiều (`nomic-embed-text`) để lưu trữ ngữ nghĩa từng phân đoạn tài liệu.
+- Hệ thống sử dụng `ObsidianVectorStore` (ChromaDB) kết hợp vector 768 chiều (`gemini-embedding-001`) để lưu trữ ngữ nghĩa từng phân đoạn tài liệu.
 - Vì **Obsidian Graph View** chỉ vẽ cạnh nối khi có `[[wikilink]]` hoặc `#tag` trong file Markdown, module `ObsidianVaultSync` tự động tính **Cosine Similarity** giữa các vector tài liệu và ghi mục **Liên kết Ngữ nghĩa Vector** vào cuối mỗi ghi chú.
 
 <!-- VECTOR_LINKS_START -->

@@ -1,30 +1,24 @@
-# See https://aka.ms/customizecontainer to learn how to customize your debug container and how Visual Studio uses this Dockerfile to build your images for faster debugging.
-
-# This stage is used when running from VS in fast mode (Default for Debug configuration)
+# Build from the repository root: docker build -f GNN-EduGuard/Dockerfile .
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
-USER $APP_UID
 WORKDIR /app
+ENV ASPNETCORE_HTTP_PORTS=8080
 EXPOSE 8080
-EXPOSE 8081
+RUN mkdir -p /app/App_Data /home/app/.aspnet/DataProtection-Keys \
+    && chown -R app:app /app /home/app/.aspnet
+USER $APP_UID
 
-
-# This stage is used to build the service project
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
-COPY ["GNN-EduGuard/GNN-EduGuard.csproj", "GNN-EduGuard/"]
-RUN dotnet restore "./GNN-EduGuard/GNN-EduGuard.csproj"
-COPY . .
-WORKDIR "/src/GNN-EduGuard"
-RUN dotnet build "./GNN-EduGuard.csproj" -c $BUILD_CONFIGURATION -o /app/build
+COPY GNN-EduGuard/GNN-EduGuard.csproj GNN-EduGuard/
+RUN dotnet restore GNN-EduGuard/GNN-EduGuard.csproj
+COPY GNN-EduGuard/ GNN-EduGuard/
+# Referenced by the project's EmbeddedResource entry.
+COPY ai-service/gnn/models/warning_outcomes.json ai-service/gnn/models/warning_outcomes.json
+WORKDIR /src/GNN-EduGuard
+RUN dotnet publish GNN-EduGuard.csproj --no-restore \
+    -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
-# This stage is used to publish the service project to be copied to the final stage
-FROM build AS publish
-ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "./GNN-EduGuard.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
-
-# This stage is used in production or when running from VS in regular mode (Default when not using the Debug configuration)
 FROM base AS final
-WORKDIR /app
-COPY --from=publish /app/publish .
+COPY --from=build /app/publish .
 ENTRYPOINT ["dotnet", "GNN-EduGuard.dll"]

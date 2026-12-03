@@ -11,7 +11,7 @@ class OuladDataLoader:
 
     def generate_synthetic_oulad_sample(self, num_students: int = 300, num_courses: int = 4, seed: int = 42):
         """
-        Generates a realistic OULAD-schema dataset with weekly class attendance (15 sessions),
+        Generates a realistic OULAD-schema dataset with weekly class attendance (9 sessions),
         latent concept mastery, noise, and class imbalance so both tabular baselines and
         Heterogeneous GNN models can be rigorously benchmarked.
         """
@@ -22,7 +22,7 @@ class OuladDataLoader:
         courses_df = pd.DataFrame({
             "code_module": [f"CS{i+1}01" for i in range(num_courses)],
             "code_presentation": ["2026J"] * num_courses,
-            "module_presentation_length": [240, 240, 210, 260][:num_courses]
+            "module_presentation_length": [56] * num_courses
         })
         courses_df.to_csv(os.path.join(self.raw_dir, "courses.csv"), index=False)
 
@@ -38,8 +38,8 @@ class OuladDataLoader:
                         "code_module": m,
                         "code_presentation": "2026J",
                         "activity_type": act,
-                        "week_from": i * 4 + 1,
-                        "week_to": (i + 1) * 4,
+                        "week_from": i * 2 + 1,
+                        "week_to": (i + 1) * 2,
                         "concept_idx": (vle_id % 4)
                     })
                     vle_id += 1
@@ -50,14 +50,14 @@ class OuladDataLoader:
         assessments_records = []
         assessment_id = 5000
         for m in courses_df["code_module"]:
-            for idx_w, week in enumerate([4, 8, 12, 16]):
+            for idx_w, week in enumerate([2, 4, 6, 8]):
                 assessments_records.append({
                     "id_assessment": assessment_id,
                     "code_module": m,
                     "code_presentation": "2026J",
-                    "assessment_type": "TMA" if week < 16 else "Exam",
+                    "assessment_type": "TMA" if week < 8 else "Exam",
                     "date": week * 7,
-                    "weight": 20.0 if week < 16 else 40.0,
+                    "weight": 20.0 if week < 8 else 40.0,
                     "concept_idx": idx_w % 4
                 })
                 assessment_id += 1
@@ -72,8 +72,10 @@ class OuladDataLoader:
         student_assessments = []
         student_vle = []
         student_attendance = []
-        total_sessions = 9
-        session_weeks = [1, 2, 4, 6, 8, 10, 12, 14, 16]
+        # Nine five-period meetings over eight weeks, with one double-meeting week.
+        extra_week = int(np.random.default_rng(seed).integers(1, 9))
+        session_weeks = sorted([*range(1, 9), extra_week])
+        total_sessions = len(session_weeks)
 
         for s_id in range(1, num_students + 1):
             m = np.random.choice(courses_df["code_module"])
@@ -85,20 +87,36 @@ class OuladDataLoader:
             base_ability = np.random.normal(0.62 - 0.12 * prev_attempts, 0.22)
             concept_mastery = np.clip(base_ability + np.random.normal(0, 0.15, size=4), 0.05, 0.98)
 
-            # Simulate 9 class attendance sessions across the semester
-            attended_count = 0
+            # Multi-semester historical GPAs (HK1..HK4 on 4.0 scale): cumulative mean + latest semester
+            base_gpa = np.clip(1.15 + 2.55 * np.mean(concept_mastery) - 0.18 * prev_attempts, 0.6, 3.95)
+            sem_gpas = np.clip(base_gpa + np.random.normal(0, 0.22, size=4), 0.5, 4.0)
+            # Some at-risk trajectories experience a recent semester drop in HK4
+            if np.mean(concept_mastery) < 0.52 and np.random.rand() < 0.45:
+                sem_gpas[3] = np.clip(sem_gpas[3] - np.random.uniform(0.35, 0.85), 0.5, 4.0)
+            gpa_hk1, gpa_hk2, gpa_hk3, gpa_hk4 = [round(float(x), 2) for x in sem_gpas]
+            gpa_cumulative = round(float(np.mean(sem_gpas)), 2)
+            gpa_latest = gpa_hk4
+
+            # Simulate 9 class attendance sessions across the semester (1.0 present, 0.5 late, 0.0 absent)
+            attended_count = 0.0
             for s_idx, w in enumerate(session_weeks):
                 c_idx = s_idx % 4
                 attend_prob = np.clip(0.38 + 0.60 * concept_mastery[c_idx] + np.random.normal(0, 0.08), 0.15, 0.99)
-                is_present = 1 if np.random.rand() < attend_prob else 0
-                attended_count += is_present
+                roll = np.random.rand()
+                if roll < attend_prob * 0.86:
+                    att_credit = 1.0
+                elif roll < min(0.99, attend_prob + 0.08):
+                    att_credit = 0.5
+                else:
+                    att_credit = 0.0
+                attended_count += att_credit
                 student_attendance.append({
                     "id_student": s_id,
                     "code_module": m,
                     "session_no": s_idx + 1,
                     "week": w,
                     "concept_idx": c_idx,
-                    "attended": is_present
+                    "attended": att_credit
                 })
 
             attendance_rate = attended_count / float(total_sessions)
@@ -153,7 +171,7 @@ class OuladDataLoader:
             sub_ratio = submitted_count / max(1, len(mod_assessments))
             gateway_deficit = max(0.0, 0.62 - 0.5 * (concept_mastery[0] + concept_mastery[1]))
             attendance_deficit = max(0.0, 0.85 - attendance_rate)
-            exam_ban_penalty = 0.85 if absent_sessions >= 2 else 0.0
+            exam_ban_penalty = 0.85 if attendance_rate < 0.80 else 0.0
             course_difficulty = 0.25 if m in ["CS201", "CS401"] else -0.15
 
             risk_logit = (
@@ -164,6 +182,8 @@ class OuladDataLoader:
                 + 1.4 * (0.55 - np.mean(concept_mastery))
                 + 1.3 * (0.65 - sub_ratio)
                 + 1.1 * ((55.0 - avg_score) / 50.0)
+                + 0.75 * max(0.0, 2.4 - gpa_cumulative)
+                + 0.85 * max(0.0, 2.3 - gpa_latest)
                 + course_difficulty
                 + 0.35 * prev_attempts
                 + 0.25 * late_count
@@ -189,6 +209,12 @@ class OuladDataLoader:
                 "age_band": "0-35",
                 "num_of_prev_attempts": prev_attempts,
                 "studied_credits": credits,
+                "gpa_hk1": gpa_hk1,
+                "gpa_hk2": gpa_hk2,
+                "gpa_hk3": gpa_hk3,
+                "gpa_hk4": gpa_hk4,
+                "gpa_cumulative": gpa_cumulative,
+                "gpa_latest": gpa_latest,
                 "disability": "N",
                 "final_result": final_result
             })
@@ -208,7 +234,7 @@ class OuladDataLoader:
         pd.DataFrame(student_attendance).to_csv(os.path.join(self.raw_dir, "studentAttendance.csv"), index=False)
 
         at_risk_cnt = sum(1 for s in students if s["final_result"] in ["Fail", "Withdrawn"])
-        print(f"[OK] Generated {num_students} students ({at_risk_cnt} at-risk, {at_risk_cnt/num_students:.1%}) with 15-week attendance in {self.raw_dir}")
+        print(f"[OK] Generated {num_students} students ({at_risk_cnt} at-risk, {at_risk_cnt/num_students:.1%}) with 8-week attendance in {self.raw_dir}")
         return True
 
 if __name__ == "__main__":

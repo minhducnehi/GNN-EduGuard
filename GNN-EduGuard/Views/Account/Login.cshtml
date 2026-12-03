@@ -4,27 +4,27 @@
     var loginError = ViewBag.LoginError as string;
 }
 
-<div class="row justify-content-center align-items-center py-4" style="min-height: 82vh;">
+<div class="row justify-content-center align-items-center py-4" style="min-height: 80vh;">
     <div class="col-md-10 col-lg-9 col-xl-8">
         <div class="card border-0 shadow-lg overflow-hidden rounded-4">
             <div class="row g-0">
                 <!-- Left: Login Form -->
                 <div class="col-md-6 p-4 p-lg-5 bg-white">
-                    <div class="d-flex align-items-center mb-4">
-                        <i class="bi bi-diagram-3-fill fs-2 text-primary me-2"></i>
+                    <div class="d-flex align-items-center gap-2 mb-4">
+                        <img src="~/images/eduguard-logo.svg" alt="Logo GNN EduGuard" width="40" height="40" />
                         <div>
                             <h4 class="fw-bold mb-0">GNN <span class="text-dark">EduGuard</span></h4>
-                            <small class="text-muted">Hệ thống Cảnh báo Sớm &amp; Cố vấn Học tập</small>
+                            <small class="text-muted">Early Warning &amp; Academic Advisory System</small>
                         </div>
                     </div>
 
-                    <h5 class="fw-bold mb-1">Đăng nhập tài khoản</h5>
-                    <p class="text-muted small mb-4">Phân quyền 3 vai trò: Sinh viên, Giáo viên (theo lớp) &amp; Admin</p>
+                    <h5 class="fw-bold mb-1">Đăng nhập GNN EduGuard</h5>
+                    <p class="text-muted small mb-4">Hệ thống Cảnh báo Sớm Học vụ &amp; Cố vấn Học tập Thông minh ứng dụng Mạng Đồ thị Nơ-ron (GNN).</p>
 
                     @if (!string.IsNullOrEmpty(loginError))
                     {
                         <div class="alert alert-danger py-2 small d-flex align-items-center" role="alert">
-                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            <i class="ph-fill ph-warning me-2"></i>
                             <span>@loginError</span>
                         </div>
                     }
@@ -36,100 +36,123 @@
                         <div class="mb-3">
                             <label for="usernameInput" class="form-label fw-semibold small">Tên đăng nhập</label>
                             <div class="input-group">
-                                <span class="input-group-text bg-light"><i class="bi bi-person text-primary"></i></span>
+                                <span class="input-group-text bg-light"><i class="ph-duotone ph-user text-primary"></i></span>
                                 <input type="text" id="usernameInput" name="username" class="form-control"
-                                       placeholder="Nhập tài khoản (vd: sv2380601, gv.cntta, admin)" required autofocus />
+                                       placeholder="Nhập tên đăng nhập" maxlength="80" autocomplete="username" required autofocus />
                             </div>
                         </div>
 
                         <div class="mb-4">
                             <label for="passwordInput" class="form-label fw-semibold small">Mật khẩu</label>
                             <div class="input-group">
-                                <span class="input-group-text bg-light"><i class="bi bi-lock text-primary"></i></span>
+                                <span class="input-group-text bg-light"><i class="ph-duotone ph-lock-key text-primary"></i></span>
                                 <input type="password" id="passwordInput" name="password" class="form-control"
-                                       placeholder="Nhập mật khẩu" required />
+                                       placeholder="Nhập mật khẩu" maxlength="128" autocomplete="current-password" required />
                             </div>
                         </div>
 
                         <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
-                            <i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập
+                            <i class="ph-bold ph-sign-in me-1"></i> Đăng nhập hệ thống
                         </button>
                     </form>
+
+                    <hr class="my-4" />
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span class="text-muted small">Nhận được mã cảnh báo qua email?</span>
+                        <button type="button"
+                                class="btn btn-sm btn-outline-primary fw-semibold"
+                                data-bs-toggle="modal"
+                                data-bs-target="#warningReplyModal">
+                            <i class="ph-duotone ph-envelope-open me-1"></i> Phản hồi bằng mã 32 ký tự
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Right: Demo Accounts by 3 Roles -->
                 <div class="col-md-6 p-4 p-lg-5 bg-light border-start">
-                    <div class="fw-bold small text-uppercase text-primary mb-3">
-                        <i class="bi bi-shield-check me-1"></i> Tài khoản kiểm thử (Mật khẩu: <code>123456</code>)
-                    </div>
-
-                    <div class="d-flex flex-column gap-2">
-                        <!-- Admin -->
-                        <button type="button" class="btn btn-white border text-start p-2 rounded-3 quick-login-btn"
-                                data-user="admin" data-pass="123456">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="fw-semibold small"><i class="bi bi-gear-fill text-danger me-1"></i> Admin (Phòng Đào tạo)</span>
-                                <span class="badge bg-danger-subtle text-danger">Toàn bộ hệ thống</span>
-                            </div>
-                            <div class="text-muted" style="font-size: 0.76rem;">Tài khoản: <code>admin</code> &bull; Quản lý tất cả các lớp</div>
-                        </button>
-
-                        <!-- Teachers -->
-                        <button type="button" class="btn btn-white border text-start p-2 rounded-3 quick-login-btn"
-                                data-user="gv.cntta" data-pass="123456">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="fw-semibold small"><i class="bi bi-person-workspace text-primary me-1"></i> GV. Nguyễn Minh Đức</span>
-                                <span class="badge bg-primary-subtle text-primary">Giáo viên</span>
-                            </div>
-                            <div class="text-muted" style="font-size: 0.76rem;">Tài khoản: <code>gv.cntta</code> &bull; Lớp: <strong>CNTT-K23A, CNTT-K23B</strong></div>
-                        </button>
-
-                        <button type="button" class="btn btn-white border text-start p-2 rounded-3 quick-login-btn"
-                                data-user="gv.cnttc" data-pass="123456">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="fw-semibold small"><i class="bi bi-person-workspace text-primary me-1"></i> GV. Lê Thị Hương</span>
-                                <span class="badge bg-primary-subtle text-primary">Giáo viên</span>
-                            </div>
-                            <div class="text-muted" style="font-size: 0.76rem;">Tài khoản: <code>gv.cnttc</code> &bull; Lớp: <strong>CNTT-K23C</strong></div>
-                        </button>
-
-                        <!-- Students -->
-                        <button type="button" class="btn btn-white border text-start p-2 rounded-3 quick-login-btn"
-                                data-user="sv2380601" data-pass="123456">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="fw-semibold small"><i class="bi bi-mortarboard-fill text-success me-1"></i> SV. Nguyễn Văn An</span>
-                                <span class="badge bg-success-subtle text-success">Sinh viên</span>
-                            </div>
-                            <div class="text-muted" style="font-size: 0.76rem;">Tài khoản: <code>sv2380601</code> &bull; Chỉ xem chỉ số cá nhân (CNTT-K23A)</div>
-                        </button>
-
-                        <button type="button" class="btn btn-white border text-start p-2 rounded-3 quick-login-btn"
-                                data-user="sv2380606" data-pass="123456">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="fw-semibold small"><i class="bi bi-mortarboard-fill text-success me-1"></i> SV. Võ Quốc Cường</span>
-                                <span class="badge bg-success-subtle text-success">Sinh viên</span>
-                            </div>
-                            <div class="text-muted" style="font-size: 0.76rem;">Tài khoản: <code>sv2380606</code> &bull; Chỉ xem chỉ số cá nhân (CNTT-K23C)</div>
-                        </button>
-                    </div>
-
-                    <div class="text-muted mt-3" style="font-size: 0.75rem;">
-                        <i class="bi bi-hand-index-thumb me-1"></i> Bấm vào một thẻ tài khoản ở trên để tự điền và đăng nhập nhanh.
-                    </div>
+                    <h5 class="fw-bold">Truy cập an toàn</h5>
+                    <p>Đăng nhập bằng tài khoản được nhà trường cấp. Mỗi người dùng có mật khẩu riêng và quyền truy cập theo vai trò.</p>
+                    <p class="text-muted small">Nếu chưa được cấp mật khẩu hoặc quên mật khẩu, hãy liên hệ quản trị viên. Không chia sẻ mật khẩu hoặc mã phản hồi cảnh báo của bạn.</p>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
+<!-- Modal: Phản hồi cảnh báo học vụ qua mã 32 ký tự -->
+<div class="modal fade" id="warningReplyModal" tabindex="-1" aria-labelledby="warningReplyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-bottom">
+                <div>
+                    <h5 class="modal-title fw-bold" id="warningReplyModalLabel">
+                        <i class="ph-duotone ph-envelope-open text-primary me-1"></i> Phản hồi cảnh báo học vụ qua mã Email
+                    </h5>
+                    <small class="text-muted">Nhập mã xác thực 32 ký tự trong email cảnh báo mới nhất để gửi cam kết khắc phục.</small>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <form id="warningReplyForm">
+                <div class="modal-body d-flex flex-column gap-3">
+                    <div id="warningReplyAlert" class="alert d-none py-2 small mb-0" role="alert"></div>
+
+                    <div>
+                        <label for="replyCodeInput" class="form-label fw-semibold small">Mã phản hồi trong email (32 ký tự)</label>
+                        <input type="text" id="replyCodeInput" class="form-control font-monospace"
+                               placeholder="Nhập mã 32 ký tự..." maxlength="64" required />
+                    </div>
+
+                    <div>
+                        <label for="replyCommitmentInput" class="form-label fw-semibold small">Cam kết khắc phục hoặc nhu cầu hỗ trợ</label>
+                        <textarea id="replyCommitmentInput" class="form-control" rows="4" maxlength="2000"
+                                  placeholder="Trình bày kế hoạch đi học đầy đủ, nộp bù bài tập hoặc đề xuất lịch gặp cố vấn..." required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <a asp-action="WarningReply" class="btn btn-link btn-sm text-muted me-auto">Mở trang riêng</a>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" id="warningReplySubmitBtn" class="btn btn-primary fw-semibold">
+                        <i class="ph-bold ph-paper-plane-tilt me-1"></i> Gửi phản hồi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
     <script>
-        document.querySelectorAll('.quick-login-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.getElementById('usernameInput').value = btn.getAttribute('data-user') || '';
-                document.getElementById('passwordInput').value = btn.getAttribute('data-pass') || '';
-                document.getElementById('loginForm').submit();
-            });
+        const replyForm = document.getElementById('warningReplyForm');
+        const replyAlert = document.getElementById('warningReplyAlert');
+        const replyBtn = document.getElementById('warningReplySubmitBtn');
+
+        replyForm?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const code = (document.getElementById('replyCodeInput').value || '').trim();
+            const commitment = (document.getElementById('replyCommitmentInput').value || '').trim();
+            replyAlert.className = 'alert d-none py-2 small mb-0';
+            replyBtn.disabled = true;
+
+            try {
+                const resp = await fetch('/api/portal/warning-reply', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': document.querySelector('meta[name="csrf-token"]').content },
+                    body: JSON.stringify({ code, commitment })
+                });
+                const data = await resp.json().catch(() => ({}));
+                if (!resp.ok) {
+                    throw new Error(data.message || 'Kiểm tra lại mã 32 ký tự và nội dung cam kết.');
+                }
+                replyAlert.className = 'alert alert-success py-2 small mb-0';
+                replyAlert.textContent = data.message || 'EduGuard đã ghi nhận cam kết của bạn thành công.';
+                document.getElementById('replyCodeInput').value = '';
+                document.getElementById('replyCommitmentInput').value = '';
+            } catch (err) {
+                replyAlert.className = 'alert alert-danger py-2 small mb-0';
+                replyAlert.textContent = err.message || 'Gửi phản hồi thất bại.';
+            } finally {
+                replyBtn.disabled = false;
+            }
         });
     </script>
 }

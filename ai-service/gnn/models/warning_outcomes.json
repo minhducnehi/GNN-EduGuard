@@ -1,0 +1,50 @@
+{
+  "y_nghi_hoc": {
+    "intercept": -0.595905399978501,
+    "absenceRate": 0.6746168726388527,
+    "assignmentGrade": -0.05191772620640592,
+    "cumulativeGpa": -0.4476339923000769,
+    "latestGpa": 0.15175553886203993,
+    "threshold": 0.1961844625322486,
+    "center": {
+      "absenceRate": 0.3090956072351421,
+      "assignmentGrade": 6.7155038759689925,
+      "cumulativeGpa": 2.5293953488372094,
+      "latestGpa": 2.8310077519379844
+    },
+    "train": 645,
+    "validation": 144,
+    "test": 138,
+    "testAuc": 0.6077586206896552,
+    "testConfusion": {
+      "tn": 61,
+      "fp": 55,
+      "fn": 8,
+      "tp": 14
+    }
+  },
+  "y_truot_mon": {
+    "intercept": 1.1312323328109124,
+    "absenceRate": 6.971795738610099,
+    "assignmentGrade": -0.22703548204302965,
+    "cumulativeGpa": 0.03200655690577558,
+    "latestGpa": -0.07088044995529257,
+    "threshold": 0.6537319073072244,
+    "center": {
+      "absenceRate": 0.2973837209302325,
+      "assignmentGrade": 6.851744186046512,
+      "cumulativeGpa": 2.6068217054263574,
+      "latestGpa": 2.9011627906976742
+    },
+    "train": 516,
+    "validation": 119,
+    "test": 116,
+    "testAuc": 0.7261756138160632,
+    "testConfusion": {
+      "tn": 17,
+      "fp": 10,
+      "fn": 27,
+      "tp": 62
+    }
+  }
+}

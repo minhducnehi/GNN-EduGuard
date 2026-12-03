@@ -1,13 +1,29 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="utf-8" />
+    <meta name="csrf-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - GNN EduGuard</title>
+    <link rel="icon" type="image/svg+xml" href="~/images/eduguard-logo.svg" />
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('eduguard_theme') || 'neutral';
+                var m = localStorage.getItem('eduguard_color_mode') || 'light';
+                document.documentElement.setAttribute('data-eg-theme', t);
+                document.documentElement.setAttribute('data-bs-theme', m === 'dark' ? 'dark' : 'light');
+            } catch (e) {}
+        })();
+    </script>
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <!-- Phosphor Icons v2.1.2 (Self-hosted Regular, Bold, Fill & Duotone) -->
+    <link rel="stylesheet" href="~/lib/phosphor-icons/src/regular/style.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/phosphor-icons/src/bold/style.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/phosphor-icons/src/fill/style.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/phosphor-icons/src/duotone/style.css" asp-append-version="true" />
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,7 +45,25 @@
         };
         var currentUserName = User.Identity?.Name ?? string.Empty;
         var studentIdClaim = User.FindFirst("StudentId")?.Value ?? "1";
-        var assignedClassesClaim = User.FindFirst("AssignedClasses")?.Value ?? string.Empty;
+        var assignedClassesClaim = isAuthenticated && currentRole == "Advisor"
+            ? string.Join(", ", GNN_EduGuard.Services.ClaimsPrincipalExtensions.GetAssignedClasses(User).OrderBy(x => x))
+            : (User.FindFirst("AssignedClasses")?.Value ?? string.Empty);
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+        var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+        var currentRiskFilter = Context.Request.Query["riskFilter"].ToString();
+        var isHighRiskFilter = string.Equals(currentRiskFilter, "HighRisk", StringComparison.OrdinalIgnoreCase);
+
+        var isHomeActive = currentController == "Home" && currentAction == "Index";
+        var isClassesActive = currentController == "Students" && currentAction == "Classes";
+        var isPermissionsActive = currentController == "Students" && currentAction == "AdvisorPermissions";
+        var isStudentsActive = currentController == "Students" && currentAction == "Index" && !isHighRiskFilter;
+        var isHighRiskActive = currentController == "Students" && currentAction == "Index" && isHighRiskFilter;
+        var isInterventionsActive = currentController == "Students" && currentAction == "Interventions";
+        var isRosterActive = currentController == "Students" && currentAction == "Roster";
+        var isAttendanceActive = currentController == "Students" && currentAction == "Attendance";
+        var isGradesActive = currentController == "Students" && currentAction == "Grades";
+        var isStudentProfileActive = currentController == "Students" && currentAction == "Details";
+        var isGuideActive = currentController == "Home" && currentAction == "Privacy";
     }
     <nav class="navbar navbar-expand-lg navbar-light eg-navbar sticky-top px-3">
         <div class="container-fluid">
@@ -37,36 +71,60 @@
                 @if (isAuthenticated)
                 {
                     <!-- Mobile Hamburger Button -->
-                    <button class="btn btn-outline-primary btn-sm d-md-none me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-label="Mở menu điều hướng">
-                        <i class="bi bi-list fs-5"></i>
+                    <button class="btn btn-outline-primary btn-sm d-md-none me-2 d-inline-flex align-items-center justify-content-center"
+                            type="button"
+                            data-bs-toggle="offcanvas"
+                            data-bs-target="#sidebarMenu"
+                            aria-controls="sidebarMenu"
+                            aria-label="Mở menu điều hướng">
+                        <i class="ph-bold ph-list fs-5"></i>
                     </button>
                 }
-                <a class="navbar-brand d-flex align-items-center mb-0" asp-controller="Home" asp-action="Index">
-                    <i class="bi bi-diagram-3-fill fs-3 text-primary me-2"></i>
+                <a class="navbar-brand d-flex align-items-center gap-2 mb-0" asp-controller="Home" asp-action="Index">
+                    <img src="~/images/eduguard-logo.svg" alt="GNN EduGuard" width="36" height="36" />
                     <span>GNN <span style="color: var(--eg-text-main);">EduGuard</span></span>
                 </a>
             </div>
 
             <div class="d-flex align-items-center gap-2 flex-wrap">
-                <span class="badge eg-badge-normal px-3 py-2 rounded-pill d-none d-sm-inline-flex align-items-center">
-                    <i class="bi bi-cpu me-1"></i> Fair HGT + Causal LSTM (v1.1)
-                </span>
-
+                <div class="eg-theme-switcher" aria-label="Tùy chỉnh giao diện Astryx">
+                    <select id="egThemeSelect" class="form-select form-select-sm eg-theme-select" aria-label="Chọn Theme Astryx">
+                        <option value="neutral">Theme: Neutral</option>
+                        <option value="matcha">Theme: Matcha</option>
+                        <option value="stone">Theme: Stone</option>
+                        <option value="butter">Theme: Butter</option>
+                    </select>
+                    <div class="eg-mode-segmented" role="group" aria-label="Chế độ sáng tối">
+                        <button type="button" class="eg-mode-btn" data-eg-mode="light" title="Chế độ ban ngày" aria-label="Chế độ ban ngày">
+                            <i class="ph-bold ph-sun"></i>
+                        </button>
+                        <button type="button" class="eg-mode-btn" data-eg-mode="dark" title="Chế độ ban đêm" aria-label="Chế độ ban đêm">
+                            <i class="ph-bold ph-moon"></i>
+                        </button>
+                    </div>
+                </div>
                 @if (isAuthenticated)
                 {
                     @if (currentRole == "Advisor" && !string.IsNullOrWhiteSpace(assignedClassesClaim))
                     {
-                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-2 d-none d-md-inline-flex align-items-center">
-                            <i class="bi bi-collection me-1"></i> Lớp: @assignedClassesClaim
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-2 d-none d-md-inline-flex align-items-center gap-1">
+                            <i class="ph-duotone ph-chalkboard-teacher fs-6"></i>
+                            <span>Lớp: @assignedClassesClaim</span>
                         </span>
                     }
-                    <span class="badge bg-light text-dark border px-3 py-2 d-none d-md-inline-flex align-items-center">
-                        <i class="bi bi-person-circle text-primary me-1"></i> @currentUserName &bull; @currentRoleLabel
+                    <span class="badge bg-light text-dark border px-3 py-2 d-none d-md-inline-flex align-items-center gap-1">
+                        <i class="ph-duotone ph-user-circle text-primary fs-6"></i>
+                        <span>@currentUserName &bull; @currentRoleLabel</span>
                     </span>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-controller="Account" asp-action="Credentials" class="btn btn-outline-primary btn-sm">Cấp mật khẩu</a>
+                    }
                     <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
                         @Html.AntiForgeryToken()
-                        <button type="submit" class="btn btn-outline-danger btn-sm">
-                            <i class="bi bi-box-arrow-right me-1"></i> Đăng xuất
+                        <button type="submit" class="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-1">
+                            <i class="ph-bold ph-sign-out"></i>
+                            <span>Đăng xuất</span>
                         </button>
                     </form>
                 }
@@ -82,51 +140,126 @@
                 <div class="col-md-3 col-lg-2 p-0 sidebar">
                     <div class="offcanvas-md offcanvas-start h-100" tabindex="-1" id="sidebarMenu" aria-labelledby="sidebarMenuLabel">
                         <div class="offcanvas-header border-bottom d-md-none">
-                            <h5 class="offcanvas-title fw-bold text-primary" id="sidebarMenuLabel">
-                                <i class="bi bi-diagram-3-fill me-1"></i> GNN EduGuard
+                            <h5 class="offcanvas-title fw-bold text-primary d-flex align-items-center gap-2" id="sidebarMenuLabel">
+                                <span class="eg-brand-logo eg-brand-logo-sm" aria-hidden="true">
+                                    <i class="ph-duotone ph-graph"></i>
+                                </span>
+                                <span>GNN EduGuard</span>
                             </h5>
                             <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sidebarMenu" aria-label="Đóng"></button>
                         </div>
                         <div class="offcanvas-body d-flex flex-column p-3">
                             <div class="nav flex-column nav-pills w-100">
-                                <small class="text-uppercase text-muted fw-bold px-3 mb-2" style="font-size: 0.75rem;">Menu Quản lý</small>
+                                <small class="eg-sidebar-section-label">Điều hướng</small>
                                 @if (currentRole != "Student")
                                 {
-                                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")"
+                                    <a class="nav-link @(isHomeActive ? "active" : "")"
                                        asp-controller="Home" asp-action="Index">
-                                        <i class="bi bi-speedometer2 me-2"></i> Tổng quan Dashboard
+                                        <span class="eg-nav-icon" aria-hidden="true">
+                                            <i class="@(isHomeActive ? "ph-fill" : "ph-duotone") ph-squares-four"></i>
+                                        </span>
+                                        <span class="eg-nav-label">Tổng quan học tập</span>
                                     </a>
-                                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Students" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")"
+                                    <a class="nav-link @(isClassesActive ? "active" : "")"
+                                       asp-controller="Students" asp-action="Classes">
+                                        <span class="eg-nav-icon" aria-hidden="true">
+                                            <i class="@(isClassesActive ? "ph-fill" : "ph-duotone") ph-chalkboard"></i>
+                                        </span>
+                                        <span class="eg-nav-label">Danh sách lớp học</span>
+                                    </a>
+                                    @if (currentRole == "Admin")
+                                    {
+                                        <a class="nav-link @(isPermissionsActive ? "active" : "")"
+                                           asp-controller="Students" asp-action="AdvisorPermissions">
+                                            <span class="eg-nav-icon" aria-hidden="true">
+                                                <i class="@(isPermissionsActive ? "ph-fill" : "ph-duotone") ph-user-gear"></i>
+                                            </span>
+                                            <span class="eg-nav-label">Phân quyền giảng viên</span>
+                                        </a>
+                                    }
+                                    <a class="nav-link @(isStudentsActive ? "active" : "")"
                                        asp-controller="Students" asp-action="Index">
-                                        <i class="bi bi-people me-2"></i> Danh sách sinh viên
+                                        <span class="eg-nav-icon" aria-hidden="true">
+                                            <i class="@(isStudentsActive ? "ph-fill" : "ph-duotone") ph-users-three"></i>
+                                        </span>
+                                        <span class="eg-nav-label">Danh sách sinh viên</span>
                                     </a>
-                                    <a class="nav-link eg-nav-alert" asp-controller="Students" asp-action="Index" asp-route-riskFilter="HighRisk">
-                                        <i class="bi bi-exclamation-triangle me-2 text-danger"></i> Cảnh báo nguy cơ cao
+                                    <a class="nav-link eg-nav-alert @(isHighRiskActive ? "active" : "")"
+                                       asp-controller="Students" asp-action="Index" asp-route-riskFilter="HighRisk">
+                                        <span class="eg-nav-icon text-danger" aria-hidden="true">
+                                            <i class="@(isHighRiskActive ? "ph-fill" : "ph-duotone") ph-warning-octagon"></i>
+                                        </span>
+                                        <span class="eg-nav-label">Cảnh báo nguy cơ cao</span>
                                     </a>
-                                    <a class="nav-link" asp-controller="Students" asp-action="ExportCsv">
-                                        <i class="bi bi-file-earmark-spreadsheet me-2 text-primary"></i> Xuất báo cáo CSV
+                                    <a class="nav-link @(isInterventionsActive ? "active" : "")"
+                                       asp-controller="Students" asp-action="Interventions">
+                                        <span class="eg-nav-icon" aria-hidden="true">
+                                            <i class="@(isInterventionsActive ? "ph-fill" : "ph-duotone") ph-clipboard-text"></i>
+                                        </span>
+                                        <span class="eg-nav-label">Tiến độ can thiệp</span>
+                                    </a>
+
+                                    <hr class="my-3" style="border-color: var(--eg-border);" />
+                                    <small class="eg-sidebar-section-label">Nhập liệu &amp; Báo cáo</small>
+
+                                    <a class="nav-link @(isRosterActive ? "active" : "")"
+                                       asp-controller="Students" asp-action="Roster">
+                                        <span class="eg-nav-icon" aria-hidden="true">
+                                            <i class="@(isRosterActive ? "ph-fill" : "ph-duotone") ph-user-plus"></i>
+                                        </span>
+                                        <span class="eg-nav-label">Thêm danh sách sinh viên</span>
+                                    </a>
+                                    <a class="nav-link @(isAttendanceActive ? "active" : "")"
+                                       asp-controller="Students" asp-action="Attendance">
+                                        <span class="eg-nav-icon" aria-hidden="true">
+                                            <i class="@(isAttendanceActive ? "ph-fill" : "ph-duotone") ph-calendar-check"></i>
+                                        </span>
+                                        <span class="eg-nav-label">Tải Excel điểm danh</span>
+                                    </a>
+                                    <a class="nav-link @(isGradesActive ? "active" : "")"
+                                       asp-controller="Students" asp-action="Grades">
+                                        <span class="eg-nav-icon" aria-hidden="true">
+                                            <i class="@(isGradesActive ? "ph-fill" : "ph-duotone") ph-exam"></i>
+                                        </span>
+                                        <span class="eg-nav-label">Tải Excel điểm bài tập</span>
+                                    </a>
+                                    <a class="nav-link" asp-controller="Students" asp-action="ExportExcel">
+                                        <span class="eg-nav-icon eg-nav-icon-excel" aria-hidden="true">
+                                            <i class="ph-duotone ph-microsoft-excel-logo"></i>
+                                        </span>
+                                        <span class="eg-nav-label">Xuất báo cáo Excel (.xlsx)</span>
                                     </a>
                                 }
                                 else
                                 {
-                                    <a class="nav-link active" asp-controller="Students" asp-action="Details" asp-route-id="@studentIdClaim">
-                                        <i class="bi bi-mortarboard me-2"></i> Lộ trình Học tập Cá nhân
+                                    <a class="nav-link @(isStudentProfileActive ? "active" : "")"
+                                       asp-controller="Students" asp-action="Details" asp-route-id="@studentIdClaim">
+                                        <span class="eg-nav-icon" aria-hidden="true">
+                                            <i class="@(isStudentProfileActive ? "ph-fill" : "ph-duotone") ph-graduation-cap"></i>
+                                        </span>
+                                        <span class="eg-nav-label">Lộ trình Học tập Cá nhân</span>
                                     </a>
                                 }
 
                                 <hr class="my-3" style="border-color: var(--eg-border);" />
-                                <small class="text-uppercase text-muted fw-bold px-3 mb-2" style="font-size: 0.75rem;">Mô hình & Dữ liệu</small>
-                                <a class="nav-link" href="/openapi/v1.json" target="_blank">
-                                    <i class="bi bi-file-earmark-code me-2"></i> OpenAPI JSON
-                                </a>
-                                <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Privacy" ? "active" : "")" asp-controller="Home" asp-action="Privacy">
-                                    <i class="bi bi-info-circle me-2"></i> Giới thiệu hệ thống
+                                <small class="eg-sidebar-section-label">Trợ giúp</small>
+
+                                <a class="nav-link @(isGuideActive ? "active" : "")" asp-controller="Home" asp-action="Privacy">
+                                    <span class="eg-nav-icon" aria-hidden="true">
+                                        <i class="@(isGuideActive ? "ph-fill" : "ph-duotone") ph-book-open-text"></i>
+                                    </span>
+                                    <span class="eg-nav-label">Hướng dẫn đọc kết quả</span>
                                 </a>
                             </div>
 
-                            <div class="mt-auto pt-4 px-2 small text-muted border-top">
-                                <div class="fw-semibold" style="color: var(--eg-text-main);"><i class="bi bi-shield-lock text-primary me-1"></i>@currentUserName</div>
-                                <div class="mt-1">Phân quyền: <span class="badge eg-badge-normal">@currentRoleLabel</span></div>
+                            <div class="mt-auto pt-3 px-2 small text-muted border-top">
+                                <div class="d-flex align-items-center gap-2 fw-semibold" style="color: var(--eg-text-main);">
+                                    <span class="eg-user-shield" aria-hidden="true">
+                                        <i class="ph-duotone ph-shield-check"></i>
+                                    </span>
+                                    <span>@currentUserName</span>
+                                </div>
+                                <div class="mt-2">Phân quyền: <span class="badge eg-badge-normal">@currentRoleLabel</span></div>
                                 @if (currentRole == "Advisor" && !string.IsNullOrWhiteSpace(assignedClassesClaim))
                                 {
                                     <div class="mt-1">Lớp phụ trách: <strong>@assignedClassesClaim</strong></div>
@@ -145,15 +278,17 @@
             <main class="@(isAuthenticated ? "col-md-9 col-lg-10 p-3 p-md-4" : "col-12 p-3 p-md-4")">
                 @if (TempData["SuccessMessage"] != null)
                 {
-                    <div class="alert eg-alert-info alert-dismissible fade show" role="alert">
-                        <i class="bi bi-check-circle-fill text-primary me-2"></i> @TempData["SuccessMessage"]
+                    <div class="alert eg-alert-info alert-dismissible fade show d-flex align-items-center" role="alert">
+                        <i class="ph-fill ph-check-circle text-primary fs-5 me-2"></i>
+                        <span>@TempData["SuccessMessage"]</span>
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
                 }
                 @if (TempData["ErrorMessage"] != null)
                 {
-                    <div class="alert eg-alert-danger alert-dismissible fade show" role="alert">
-                        <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["ErrorMessage"]
+                    <div class="alert eg-alert-danger alert-dismissible fade show d-flex align-items-center" role="alert">
+                        <i class="ph-fill ph-warning fs-5 me-2"></i>
+                        <span>@TempData["ErrorMessage"]</span>
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
                 }
@@ -162,8 +297,45 @@
         </div>
     </div>
 
+    @if (isAuthenticated)
+    {
+        <partial name="_AdvisorChat" />
+    }
     <!-- Bootstrap 5 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function () {
+            const root = document.documentElement;
+            const select = document.getElementById('egThemeSelect');
+            const modeBtns = document.querySelectorAll('[data-eg-mode]');
+
+            function syncUi() {
+                const theme = root.getAttribute('data-eg-theme') || 'neutral';
+                const mode = root.getAttribute('data-bs-theme') || 'light';
+                if (select) select.value = theme;
+                modeBtns.forEach(btn => {
+                    btn.classList.toggle('active', btn.getAttribute('data-eg-mode') === mode);
+                });
+            }
+
+            select?.addEventListener('change', () => {
+                const val = select.value || 'neutral';
+                root.setAttribute('data-eg-theme', val);
+                try { localStorage.setItem('eduguard_theme', val); } catch (e) {}
+            });
+
+            modeBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const mode = btn.getAttribute('data-eg-mode') === 'dark' ? 'dark' : 'light';
+                    root.setAttribute('data-bs-theme', mode);
+                    try { localStorage.setItem('eduguard_color_mode', mode); } catch (e) {}
+                    syncUi();
+                });
+            });
+
+            syncUi();
+        })();
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -63,7 +63,7 @@ graph TD
         E_RAW["7 bảng OULAD rút gọn + concept_idx"]
         E_ATT["studentAttendance.csv (9 buổi / 80% cấm thi)"]
         E_HGT["HGT + Temporal LSTM & GNNExplainer"]
-        E_RAG["ChromaDB (nomic-embed-text) + Qwen 2.5 3B"]
+        E_RAG["ChromaDB (gemini-embedding-001) + Gemini 3.6 Flash"]
     end
 
     subgraph SRC_UCI_DROP["🎓 UCI Dropout (4,424 SV | 37 cột)"]

@@ -3,16 +3,16 @@
   "tables_before_cleaning": [
     {
       "table": "assessments",
-      "rows": 16,
+      "rows": 57,
       "cols": 7,
       "missing_rows": 0,
       "missing_cells": 0,
       "duplicate_rows": 0,
       "all_null_columns": [],
       "columns": [
-        "id_assessment",
         "code_module",
         "code_presentation",
+        "id_assessment",
         "assessment_type",
         "date",
         "weight",
@@ -21,7 +21,7 @@
     },
     {
       "table": "courses",
-      "rows": 4,
+      "rows": 7,
       "cols": 3,
       "missing_rows": 0,
       "missing_cells": 0,
@@ -35,7 +35,7 @@
     },
     {
       "table": "studentAssessment",
-      "rows": 879,
+      "rows": 14751,
       "cols": 5,
       "missing_rows": 0,
       "missing_cells": 0,
@@ -51,7 +51,7 @@
     },
     {
       "table": "studentAttendance",
-      "rows": 2700,
+      "rows": 27000,
       "cols": 6,
       "missing_rows": 0,
       "missing_cells": 0,
@@ -68,14 +68,15 @@
     },
     {
       "table": "studentInfo",
-      "rows": 300,
-      "cols": 12,
+      "rows": 3000,
+      "cols": 19,
       "missing_rows": 0,
       "missing_cells": 0,
       "duplicate_rows": 0,
       "all_null_columns": [],
       "columns": [
         "id_student",
+        "oulad_original_id",
         "code_module",
         "code_presentation",
         "gender",
@@ -85,16 +86,22 @@
         "age_band",
         "num_of_prev_attempts",
         "studied_credits",
+        "gpa_hk1",
+        "gpa_hk2",
+        "gpa_hk3",
+        "gpa_hk4",
+        "gpa_cumulative",
+        "gpa_latest",
         "disability",
         "final_result"
       ]
     },
     {
       "table": "studentRegistration",
-      "rows": 300,
+      "rows": 3000,
       "cols": 5,
-      "missing_rows": 204,
-      "missing_cells": 204,
+      "missing_rows": 2013,
+      "missing_cells": 2013,
       "duplicate_rows": 0,
       "all_null_columns": [],
       "columns": [
@@ -107,7 +114,7 @@
     },
     {
       "table": "studentVle",
-      "rows": 2200,
+      "rows": 52394,
       "cols": 6,
       "missing_rows": 0,
       "missing_cells": 0,
@@ -124,7 +131,7 @@
     },
     {
       "table": "vle",
-      "rows": 72,
+      "rows": 420,
       "cols": 7,
       "missing_rows": 0,
       "missing_cells": 0,
@@ -144,16 +151,16 @@
   "tables_after_cleaning": [
     {
       "table": "assessments",
-      "rows": 16,
+      "rows": 57,
       "cols": 7,
       "missing_rows": 0,
       "missing_cells": 0,
       "duplicate_rows": 0,
       "all_null_columns": [],
       "columns": [
-        "id_assessment",
         "code_module",
         "code_presentation",
+        "id_assessment",
         "assessment_type",
         "date",
         "weight",
@@ -162,7 +169,7 @@
     },
     {
       "table": "courses",
-      "rows": 4,
+      "rows": 7,
       "cols": 3,
       "missing_rows": 0,
       "missing_cells": 0,
@@ -176,7 +183,7 @@
     },
     {
       "table": "studentAssessment",
-      "rows": 879,
+      "rows": 14751,
       "cols": 5,
       "missing_rows": 0,
       "missing_cells": 0,
@@ -192,7 +199,7 @@
     },
     {
       "table": "studentAttendance",
-      "rows": 2700,
+      "rows": 27000,
       "cols": 6,
       "missing_rows": 0,
       "missing_cells": 0,
@@ -209,14 +216,15 @@
     },
     {
       "table": "studentInfo",
-      "rows": 300,
-      "cols": 12,
+      "rows": 3000,
+      "cols": 19,
       "missing_rows": 0,
       "missing_cells": 0,
       "duplicate_rows": 0,
       "all_null_columns": [],
       "columns": [
         "id_student",
+        "oulad_original_id",
         "code_module",
         "code_presentation",
         "gender",
@@ -226,16 +234,22 @@
         "age_band",
         "num_of_prev_attempts",
         "studied_credits",
+        "gpa_hk1",
+        "gpa_hk2",
+        "gpa_hk3",
+        "gpa_hk4",
+        "gpa_cumulative",
+        "gpa_latest",
         "disability",
         "final_result"
       ]
     },
     {
       "table": "studentRegistration",
-      "rows": 300,
+      "rows": 3000,
       "cols": 5,
-      "missing_rows": 204,
-      "missing_cells": 204,
+      "missing_rows": 2013,
+      "missing_cells": 2013,
       "duplicate_rows": 0,
       "all_null_columns": [],
       "columns": [
@@ -248,7 +262,7 @@
     },
     {
       "table": "studentVle",
-      "rows": 2200,
+      "rows": 52394,
       "cols": 6,
       "missing_rows": 0,
       "missing_cells": 0,
@@ -265,7 +279,7 @@
     },
     {
       "table": "vle",
-      "rows": 72,
+      "rows": 420,
       "cols": 7,
       "missing_rows": 0,
       "missing_cells": 0,

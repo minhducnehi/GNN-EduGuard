@@ -11,7 +11,7 @@ aliases:
 
 Chào mừng bạn đến với Vault tri thức của hệ thống **GNN-EduGuard**!
 
-Thư mục này đóng vai trò là **Kho Tri Thức (Knowledge Base & Vector Graph)** chuyên môn để AI Agent (`Qwen 2.5 3B` / `Hermes`) và mô hình [[gnn-ai/mo_hinh_gnn_eduguard|Mô hình Heterogeneous GNN & GNNExplainer]] tra cứu thông qua cơ chế **RAG (Retrieval-Augmented Generation)** kết hợp **ChromaDB Vector Store**.
+Thư mục này đóng vai trò là **Kho Tri Thức (Knowledge Base & Vector Graph)** chuyên môn để AI Agent (`Gemini 3.6 Flash` — `GeminiAiAgent`) và mô hình [[gnn-ai/mo_hinh_gnn_eduguard|Mô hình Heterogeneous GNN & GNNExplainer]] tra cứu thông qua cơ chế **RAG (Retrieval-Augmented Generation)** kết hợp **ChromaDB Vector Store**.
 
 ---
 
@@ -33,7 +33,7 @@ Thư mục này đóng vai trò là **Kho Tri Thức (Knowledge Base & Vector Gr
 
 ## ⚡ Cơ Chế Đồng Bộ Vector Tự Động (ChromaDB <-> Obsidian Graph View)
 - Mỗi khi bạn tạo hoặc chỉnh sửa ghi chú trong thư mục này, tiến trình nền (`ai-service/rag/obsidian_watcher.py`) sẽ:
-  1. Băm nhỏ nội dung (*chunking*) và nhúng thành vector 768 chiều (`nomic-embed-text`) lưu vào **ChromaDB**.
+  1. Băm nhỏ nội dung (*chunking*) và nhúng thành vector 768 chiều (`gemini-embedding-001`) lưu vào **ChromaDB**.
   2. Tính toán **Độ tương đồng Cosine (Cosine Similarity)** giữa toàn bộ các vector tài liệu và tự động chèn mục **`## 🔗 Liên kết Ngữ nghĩa Vector (ChromaDB Semantic Links)`** dạng `[[wikilink]]` vào cuối mỗi file để hiển thị trực quan các đường nối vector trên **Obsidian Graph View**.
 
 <!-- VECTOR_LINKS_START -->

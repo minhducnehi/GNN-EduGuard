@@ -1,62 +1,86 @@
 {
-  "model": "Random Forest (GridSearchCV-tuned)",
-  "method": "Permutation importance (ROC-AUC drop) on validation split; RF impurity importance for reference",
+  "model": "GNN HGT + Peer Graph (3.000 SV OULAD, Calibrated)",
+  "method": "Phân bổ độ quan trọng đặc trưng toàn cục trên mô hình GNN HGT + Peer Graph: Integrated Gradients XAI trên đồ thị dị thể và mức biến thiên dự báo khi xáo trộn đặc trưng nút (Node Permutation) trên tập kiểm định.",
   "features": [
-    {
-      "feature_key": "attendance_rate",
-      "feature_name": "Tỷ lệ điểm danh chuyên cần",
-      "rf_impurity_importance": 0.2499,
-      "permutation_importance": 0.068,
-      "permutation_std": 0.0237
-    },
-    {
-      "feature_key": "avg_score_norm",
-      "feature_name": "Điểm trung bình bài kiểm tra",
-      "rf_impurity_importance": 0.3304,
-      "permutation_importance": 0.0583,
-      "permutation_std": 0.0363
-    },
-    {
-      "feature_key": "total_clicks_norm",
-      "feature_name": "Tổng lượt tương tác VLE (clicks)",
-      "rf_impurity_importance": 0.2061,
-      "permutation_importance": 0.0205,
-      "permutation_std": 0.0149
-    },
-    {
-      "feature_key": "active_days_norm",
-      "feature_name": "Số ngày hoạt động trên VLE",
-      "rf_impurity_importance": 0.079,
-      "permutation_importance": -0.0006,
-      "permutation_std": 0.001
-    },
-    {
-      "feature_key": "num_of_prev_attempts",
-      "feature_name": "Số lần học lại trước đó",
-      "rf_impurity_importance": 0.0191,
-      "permutation_importance": -0.0026,
-      "permutation_std": 0.0046
-    },
     {
       "feature_key": "submission_rate",
       "feature_name": "Tỷ lệ nộp bài tập",
-      "rf_impurity_importance": 0.0438,
-      "permutation_importance": -0.0044,
-      "permutation_std": 0.0027
+      "gnn_ig_importance": 0.1922,
+      "gnn_permutation_shift": 0.1064,
+      "permutation_importance": 0.0425,
+      "permutation_std": 0.0081
     },
     {
-      "feature_key": "studied_credits_norm",
-      "feature_name": "Khối lượng tín chỉ đăng ký",
-      "rf_impurity_importance": 0.0079,
-      "permutation_importance": -0.0048,
-      "permutation_std": 0.0033
+      "feature_key": "avg_score_norm",
+      "feature_name": "Điểm trung bình bài kiểm tra & LMS",
+      "gnn_ig_importance": 0.2572,
+      "gnn_permutation_shift": 0.1244,
+      "permutation_importance": 0.0335,
+      "permutation_std": 0.0055
     },
     {
       "feature_key": "late_submission_rate",
       "feature_name": "Tỷ lệ nộp bài trễ hạn",
-      "rf_impurity_importance": 0.0638,
-      "permutation_importance": -0.006,
-      "permutation_std": 0.0044
+      "gnn_ig_importance": 0.1294,
+      "gnn_permutation_shift": 0.0233,
+      "permutation_importance": 0.0032,
+      "permutation_std": 0.0024
+    },
+    {
+      "feature_key": "num_of_prev_attempts",
+      "feature_name": "Số lần học lại trước đó",
+      "gnn_ig_importance": 0.0666,
+      "gnn_permutation_shift": 0.01,
+      "permutation_importance": 0.0023,
+      "permutation_std": 0.0023
+    },
+    {
+      "feature_key": "active_days_norm",
+      "feature_name": "Số ngày hoạt động trên VLE",
+      "gnn_ig_importance": 0.0535,
+      "gnn_permutation_shift": 0.0173,
+      "permutation_importance": 0.0018,
+      "permutation_std": 0.0016
+    },
+    {
+      "feature_key": "total_clicks_norm",
+      "feature_name": "Tổng lượt tương tác VLE (clicks)",
+      "gnn_ig_importance": 0.0705,
+      "gnn_permutation_shift": 0.0184,
+      "permutation_importance": 0.0016,
+      "permutation_std": 0.0014
+    },
+    {
+      "feature_key": "attendance_rate",
+      "feature_name": "Tỷ lệ điểm danh chuyên cần",
+      "gnn_ig_importance": 0.1198,
+      "gnn_permutation_shift": 0.0212,
+      "permutation_importance": 0.0008,
+      "permutation_std": 0.0017
+    },
+    {
+      "feature_key": "gpa_cumulative_norm",
+      "feature_name": "GPA trung bình tích lũy tất cả các kỳ",
+      "gnn_ig_importance": 0.0191,
+      "gnn_permutation_shift": 0.0054,
+      "permutation_importance": 0.0002,
+      "permutation_std": 0.0003
+    },
+    {
+      "feature_key": "studied_credits_norm",
+      "feature_name": "Khối lượng tín chỉ đăng ký",
+      "gnn_ig_importance": 0.0779,
+      "gnn_permutation_shift": 0.017,
+      "permutation_importance": 0.0001,
+      "permutation_std": 0.0012
+    },
+    {
+      "feature_key": "gpa_latest_norm",
+      "feature_name": "GPA học kỳ gần nhất",
+      "gnn_ig_importance": 0.0138,
+      "gnn_permutation_shift": 0.0041,
+      "permutation_importance": 0.0,
+      "permutation_std": 0.0003
     }
   ]
 }

@@ -11,6 +11,6 @@
   "Gradient Boosting": {
     "learning_rate": 0.1,
     "max_depth": 2,
-    "n_estimators": 150
+    "n_estimators": 80
   }
 }

@@ -1,0 +1,237 @@
+@model List<GNN_EduGuard.Models.Student>
+@{
+    ViewData["Title"] = "Tiến độ can thiệp theo lớp";
+    var statuses = ViewBag.InterventionStatuses as ILookup<int, GNN_EduGuard.Models.InterventionStatus>;
+    var recentLogs = ViewBag.RecentLogs as List<(GNN_EduGuard.Models.Student Student, GNN_EduGuard.Models.InterventionLog Log)> ?? new();
+    var availableClasses = ViewBag.AvailableClasses as string[] ?? Array.Empty<string>();
+    var currentClass = ViewBag.CurrentClass as string;
+
+    var totalPending = recentLogs.Count(x => x.Log.Status == GNN_EduGuard.Models.InterventionStatus.PendingResponse);
+    var totalCommitted = recentLogs.Count(x => x.Log.Status == GNN_EduGuard.Models.InterventionStatus.Committed);
+    var totalCompleted = recentLogs.Count(x => x.Log.Status == GNN_EduGuard.Models.InterventionStatus.Completed);
+    var improvedLogsCount = recentLogs.Count(x =>
+    {
+        if (!x.Log.WarningBaseline.HasValue) return false;
+        var after = x.Log.RiskAfter ?? x.Student.RiskProbability;
+        return (after - x.Log.WarningBaseline.Value) <= -0.01;
+    });
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">
+            <i class="ph-duotone ph-clipboard-text text-primary me-2"></i>Tiến độ can thiệp học vụ theo lớp
+        </h3>
+        <p class="text-muted mb-0">Theo dõi trạng thái phản hồi cam kết của sinh viên sau khi gửi cảnh báo hoặc tư vấn 1-1.</p>
+    </div>
+    <form method="get" asp-action="Interventions" class="d-flex gap-2 align-items-center">
+        <select name="classFilter" class="form-select" onchange="this.form.submit()">
+            <option value="">-- Tất cả lớp phụ trách --</option>
+            @foreach (var cls in availableClasses)
+            {
+                <option value="@cls" selected="@(string.Equals(currentClass, cls, StringComparison.OrdinalIgnoreCase))">@cls</option>
+            }
+        </select>
+        @if (!string.IsNullOrWhiteSpace(currentClass))
+        {
+            <a asp-action="Interventions" class="btn btn-outline-secondary" title="Bỏ lọc lớp">
+                <i class="ph-bold ph-arrow-counter-clockwise"></i>
+            </a>
+        }
+    </form>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted small text-uppercase fw-semibold">Chờ SV phản hồi</span>
+                    <h2 class="fw-bold mt-2 mb-0 text-warning">@totalPending</h2>
+                </div>
+                <div class="eg-badge-moderate p-3 rounded-circle border-0">
+                    <i class="ph-duotone ph-clock fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted small text-uppercase fw-semibold">SV đã gửi cam kết</span>
+                    <h2 class="fw-bold mt-2 mb-0 text-primary">@totalCommitted</h2>
+                </div>
+                <div class="eg-badge-normal p-3 rounded-circle border-0">
+                    <i class="ph-duotone ph-chat-centered-text fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted small text-uppercase fw-semibold">Đã hoàn tất hỗ trợ</span>
+                    <h2 class="fw-bold mt-2 mb-0 text-success">@totalCompleted</h2>
+                </div>
+                <div class="eg-badge-normal p-3 rounded-circle border-0">
+                    <i class="ph-duotone ph-check-fat fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card p-3 h-100 border-success-subtle">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-success small text-uppercase fw-semibold">Ca đã giảm nguy cơ</span>
+                    <h2 class="fw-bold mt-2 mb-0 text-success">@improvedLogsCount</h2>
+                </div>
+                <div class="bg-success-subtle text-success p-3 rounded-circle border-0">
+                    <i class="ph-duotone ph-trend-down fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card p-4 mb-4">
+    <h5 class="fw-bold mb-3">
+        <i class="ph-duotone ph-table text-primary me-2"></i>Bảng tổng hợp theo từng lớp học phần
+    </h5>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Lớp học phần</th>
+                    <th>Sĩ số theo dõi</th>
+                    <th>SV nguy cơ cao / vừa</th>
+                    <th>Chờ phản hồi</th>
+                    <th>Đã cam kết</th>
+                    <th>Hoàn tất</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var group in Model.GroupBy(s => s.ClassName).OrderBy(g => g.Key))
+                {
+                    var counts = statuses != null
+                        ? group.SelectMany(s => statuses[s.Id]).ToLookup(st => st)
+                        : Enumerable.Empty<GNN_EduGuard.Models.InterventionStatus>().ToLookup(st => st);
+                    var atRiskCount = group.Count(s => s.RiskLevel != GNN_EduGuard.Models.RiskLevel.Safe);
+                    <tr>
+                        <td class="fw-bold text-primary">@group.Key</td>
+                        <td>@group.Count() sinh viên</td>
+                        <td><span class="badge eg-badge-alert">@atRiskCount SV cần lưu ý</span></td>
+                        <td><span class="badge bg-warning-subtle text-warning-emphasis border px-2 py-1">@counts[GNN_EduGuard.Models.InterventionStatus.PendingResponse].Count()</span></td>
+                        <td><span class="badge bg-primary-subtle text-primary border px-2 py-1">@counts[GNN_EduGuard.Models.InterventionStatus.Committed].Count()</span></td>
+                        <td><span class="badge bg-success-subtle text-success border px-2 py-1">@counts[GNN_EduGuard.Models.InterventionStatus.Completed].Count()</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">
+            <i class="ph-duotone ph-notebook text-primary me-2"></i>Nhật ký can thiệp &amp; phản hồi gần nhất
+        </h5>
+        <span class="badge eg-badge-normal px-3 py-2 rounded-pill">@recentLogs.Count bản ghi</span>
+    </div>
+
+    @if (!recentLogs.Any())
+    {
+        <div class="eg-empty-state">
+            <div class="eg-empty-icon"><i class="ph-duotone ph-clipboard-text"></i></div>
+            <h6 class="fw-bold mb-1">Chưa có phiếu can thiệp nào</h6>
+            <p class="text-muted small mb-0">Khi hệ thống gửi cảnh báo Gmail hoặc giảng viên lưu nhật ký tư vấn, tiến độ sẽ hiển thị tại đây.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Thời gian</th>
+                        <th>Sinh viên</th>
+                        <th>Lớp</th>
+                        <th>Hình thức &amp; Người tạo</th>
+                        <th>Biến động nguy cơ</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Chi tiết</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in recentLogs)
+                    {
+                        var baseRisk = item.Log.WarningBaseline;
+                        var curRisk = item.Log.RiskAfter ?? item.Student.RiskProbability;
+                        var deltaPct = baseRisk.HasValue ? Math.Round((curRisk - baseRisk.Value) * 100.0, 1) : (double?)null;
+                        <tr>
+                            <td class="small text-muted">
+                                @item.Log.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                                @if (item.Log.DueDate.HasValue)
+                                {
+                                    <div class="text-secondary">Hạn: @item.Log.DueDate.Value.ToString("dd/MM/yyyy")</div>
+                                }
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@item.Student.FullName</div>
+                                <small class="text-muted">@item.Student.StudentCode</small>
+                            </td>
+                            <td><span class="badge eg-badge-moderate">@item.Student.ClassName</span></td>
+                            <td>
+                                <div class="fw-semibold small">@item.Log.ActionType</div>
+                                <small class="text-muted">@item.Log.AdvisorName</small>
+                            </td>
+                            <td>
+                                @if (baseRisk.HasValue && deltaPct.HasValue)
+                                {
+                                    <div class="small fw-semibold">@Math.Round(baseRisk.Value * 100)% &rarr; @Math.Round(curRisk * 100)%</div>
+                                    @if (deltaPct.Value <= -1.0)
+                                    {
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">&darr; Giảm @Math.Abs(deltaPct.Value)%</span>
+                                    }
+                                    else if (deltaPct.Value >= 1.0)
+                                    {
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">&uarr; Tăng +@deltaPct.Value%</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary-subtle text-secondary border">Chưa đổi</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">Hiện tại: @Math.Round(item.Student.RiskProbability * 100)%</span>
+                                }
+                            </td>
+                            <td>
+                                @switch (item.Log.Status)
+                                {
+                                    case GNN_EduGuard.Models.InterventionStatus.Completed:
+                                        <span class="badge badge-safe rounded-pill px-2 py-1">Hoàn tất</span>
+                                        break;
+                                    case GNN_EduGuard.Models.InterventionStatus.Committed:
+                                        <span class="badge bg-primary-subtle text-primary border rounded-pill px-2 py-1">Đã gửi cam kết</span>
+                                        break;
+                                    default:
+                                        <span class="badge bg-warning-subtle text-warning-emphasis border rounded-pill px-2 py-1">Chờ SV phản hồi</span>
+                                        break;
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@item.Student.Id" class="btn btn-sm btn-outline-primary">
+                                    <i class="ph-duotone ph-eye me-1"></i> Mở hồ sơ
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

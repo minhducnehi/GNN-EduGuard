@@ -1,0 +1,101 @@
+{
+  "Week_1": {
+    "week": 1,
+    "label": "Tuần 1",
+    "recall_risk": 1.0,
+    "precision_risk": 0.4048,
+    "f1_macro": 0.2881,
+    "f1_risk": 0.5763,
+    "auc_roc": 0.5178
+  },
+  "Week_2": {
+    "week": 2,
+    "label": "Tuần 2",
+    "recall_risk": 1.0,
+    "precision_risk": 0.4048,
+    "f1_macro": 0.2881,
+    "f1_risk": 0.5763,
+    "auc_roc": 0.5184
+  },
+  "Week_3": {
+    "week": 3,
+    "label": "Tuần 3",
+    "recall_risk": 1.0,
+    "precision_risk": 0.4048,
+    "f1_macro": 0.2881,
+    "f1_risk": 0.5763,
+    "auc_roc": 0.5222
+  },
+  "Week_4": {
+    "week": 4,
+    "label": "Tuần 4",
+    "recall_risk": 1.0,
+    "precision_risk": 0.4048,
+    "f1_macro": 0.2881,
+    "f1_risk": 0.5763,
+    "auc_roc": 0.5257
+  },
+  "Week_5": {
+    "week": 5,
+    "label": "Tuần 5",
+    "recall_risk": 1.0,
+    "precision_risk": 0.4048,
+    "f1_macro": 0.2881,
+    "f1_risk": 0.5763,
+    "auc_roc": 0.5334
+  },
+  "Week_6": {
+    "week": 6,
+    "label": "Tuần 6",
+    "recall_risk": 1.0,
+    "precision_risk": 0.4048,
+    "f1_macro": 0.2881,
+    "f1_risk": 0.5763,
+    "auc_roc": 0.5516
+  },
+  "Week_7": {
+    "week": 7,
+    "label": "Tuần 7",
+    "recall_risk": 1.0,
+    "precision_risk": 0.4048,
+    "f1_macro": 0.2881,
+    "f1_risk": 0.5763,
+    "auc_roc": 0.6043
+  },
+  "Week_8": {
+    "week": 8,
+    "label": "Tuần 8",
+    "recall_risk": 1.0,
+    "precision_risk": 0.4048,
+    "f1_macro": 0.2881,
+    "f1_risk": 0.5763,
+    "auc_roc": 0.7032
+  },
+  "Week_9": {
+    "week": 9,
+    "label": "Tuần 9",
+    "recall_risk": 1.0,
+    "precision_risk": 0.4048,
+    "f1_macro": 0.2881,
+    "f1_risk": 0.5763,
+    "auc_roc": 0.817
+  },
+  "Week_12": {
+    "week": 12,
+    "label": "Tuần 12",
+    "recall_risk": 1.0,
+    "precision_risk": 0.4048,
+    "f1_macro": 0.2881,
+    "f1_risk": 0.5763,
+    "auc_roc": 0.8098
+  },
+  "Week_16": {
+    "week": 16,
+    "label": "Tuần 16",
+    "recall_risk": 0.7059,
+    "precision_risk": 0.8108,
+    "f1_macro": 0.8026,
+    "f1_risk": 0.7547,
+    "auc_roc": 0.7915
+  }
+}

@@ -78,17 +78,19 @@ def run_ablation_study() -> dict:
             best_th = float(th)
     results["1. Full Model (HGT + LSTM + Attendance)"] = _eval_probs(probs_full, y_test, threshold=best_th)
 
-    # 2. w/o Temporal Sequence (Static HGT Only)
-    logits_static = hgt_model(data.x_dict, data.edge_index_dict)
+    # 2. w/o Temporal Sequence (Static HGT Only, using calibrated temperature & validation threshold)
+    temp_scale = max(0.05, float(hgt_ckpt.get("temperature", 1.0)))
+    static_th = float(hgt_ckpt.get("val_metrics", {}).get("threshold", 0.50))
+    logits_static = hgt_model(data.x_dict, data.edge_index_dict) / temp_scale
     probs_static = torch.softmax(logits_static[test_mask], dim=-1)[:, 1].numpy()
-    results["2. w/o Temporal Dynamics (Static HGT)"] = _eval_probs(probs_static, y_test, threshold=0.57)
+    results["2. w/o Temporal Dynamics (Static HGT)"] = _eval_probs(probs_static, y_test, threshold=static_th)
 
     # 3. w/o Class Attendance Features (Mask out attendance_rate column 2)
     x_no_att = {k: v.clone() for k, v in data.x_dict.items()}
     x_no_att["student"][:, 2] = 0.80  # mask attendance variation with neutral 80%
-    logits_no_att = hgt_model(x_no_att, data.edge_index_dict)
+    logits_no_att = hgt_model(x_no_att, data.edge_index_dict) / temp_scale
     probs_no_att = torch.softmax(logits_no_att[test_mask], dim=-1)[:, 1].numpy()
-    results["3. w/o Class Attendance Features"] = _eval_probs(probs_no_att, y_test, threshold=0.57)
+    results["3. w/o Class Attendance Features"] = _eval_probs(probs_no_att, y_test, threshold=static_th)
 
     # 4. w/o Concept Nodes (Mask out concept features & concept-linked edges)
     x_no_concept = {k: v.clone() for k, v in data.x_dict.items()}
@@ -97,9 +99,9 @@ def run_ablation_study() -> dict:
     for rel_key in list(edges_no_concept.keys()):
         if "concept" in rel_key:
             edges_no_concept[rel_key] = torch.empty((2, 0), dtype=torch.long)
-    logits_no_concept = hgt_model(x_no_concept, edges_no_concept)
+    logits_no_concept = hgt_model(x_no_concept, edges_no_concept) / temp_scale
     probs_no_concept = torch.softmax(logits_no_concept[test_mask], dim=-1)[:, 1].numpy()
-    results["4. w/o Concept Nodes & Links"] = _eval_probs(probs_no_concept, y_test, threshold=0.57)
+    results["4. w/o Concept Nodes & Links"] = _eval_probs(probs_no_concept, y_test, threshold=static_th)
 
     # 5. w/o Assignment Submission Edges (Remove submitted/passed/failed edges & score feature)
     x_no_sub = {k: v.clone() for k, v in data.x_dict.items()}
@@ -108,9 +110,9 @@ def run_ablation_study() -> dict:
     for rel_key in list(edges_no_sub.keys()):
         if "assignment" in rel_key:
             edges_no_sub[rel_key] = torch.empty((2, 0), dtype=torch.long)
-    logits_no_sub = hgt_model(x_no_sub, edges_no_sub)
+    logits_no_sub = hgt_model(x_no_sub, edges_no_sub) / temp_scale
     probs_no_sub = torch.softmax(logits_no_sub[test_mask], dim=-1)[:, 1].numpy()
-    results["5. w/o Assignment Submission Edges"] = _eval_probs(probs_no_sub, y_test, threshold=0.50)
+    results["5. w/o Assignment Submission Edges"] = _eval_probs(probs_no_sub, y_test, threshold=static_th)
 
     # 6. w/o VLE Lesson Edges (Remove watched edges & click feature)
     x_no_vle = {k: v.clone() for k, v in data.x_dict.items()}
@@ -121,9 +123,27 @@ def run_ablation_study() -> dict:
     for rel_key in list(edges_no_vle.keys()):
         if "lesson" in rel_key:
             edges_no_vle[rel_key] = torch.empty((2, 0), dtype=torch.long)
-    logits_no_vle = hgt_model(x_no_vle, edges_no_vle)
+    logits_no_vle = hgt_model(x_no_vle, edges_no_vle) / temp_scale
     probs_no_vle = torch.softmax(logits_no_vle[test_mask], dim=-1)[:, 1].numpy()
-    results["6. w/o VLE Lesson Interaction Edges"] = _eval_probs(probs_no_vle, y_test, threshold=0.57)
+    results["6. w/o VLE Lesson Interaction Edges"] = _eval_probs(probs_no_vle, y_test, threshold=static_th)
+
+    # 7. w/o Multi-Semester & Latest GPA Features
+    if data["student"].x.size(1) >= 10:
+        x_no_gpa = {k: v.clone() for k, v in data.x_dict.items()}
+        x_no_gpa["student"][:, 8:10] = 0.65
+        logits_no_gpa = hgt_model(x_no_gpa, data.edge_index_dict) / temp_scale
+        probs_no_gpa = torch.softmax(logits_no_gpa[test_mask], dim=-1)[:, 1].numpy()
+        results["7. w/o Cumulative & Latest GPA Features"] = _eval_probs(probs_no_gpa, y_test, threshold=static_th)
+
+    # 8. w/o Peer Co-Learning Edges ('peer_similar')
+    if ("student", "peer_similar", "student") in data.edge_index_dict:
+        edges_no_peer = {k: v.clone() for k, v in data.edge_index_dict.items()}
+        for rel_key in list(edges_no_peer.keys()):
+            if "peer_similar" in rel_key[1]:
+                edges_no_peer[rel_key] = torch.empty((2, 0), dtype=torch.long)
+        logits_no_peer = hgt_model(data.x_dict, edges_no_peer) / temp_scale
+        probs_no_peer = torch.softmax(logits_no_peer[test_mask], dim=-1)[:, 1].numpy()
+        results["8. w/o Peer Co-Learning Edges"] = _eval_probs(probs_no_peer, y_test, threshold=static_th)
 
     print("\n=== ABLATION STUDY RESULTS (TEST SET) ===")
     print(f"{'Configuration':<38} | {'F1 (Macro)':<10} | {'Recall (Risk)':<13} | {'AUC-ROC':<10}")

@@ -2,6 +2,7 @@ import os
 import sys
 import json
 import torch
+from gnn.causal_data import assessment_weeks, event_week
 import torch.nn as nn
 import torch.nn.functional as F
 import pandas as pd
@@ -18,7 +19,27 @@ if hasattr(sys.stdout, "reconfigure"):
 RAW_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "data", "raw"))
 PROCESSED_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "data", "processed"))
 MODELS_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "models"))
-SEQ_DIM = 6
+SEQ_DIM = 10
+
+
+def attendance_channels(reports, weeks):
+    """Ordered week/held/present triples (present supports float 0.5 for late). Missing reports add no absences."""
+    by_week = {week: (held, float(present)) for week, held, present in reports}
+    held_total = 0.0
+    present_total = 0.0
+    previous_absent = consecutive_warning = False
+    channels = []
+    for week in range(1, weeks + 1):
+        held, present = by_week.get(week, (0, 0.0))
+        held_total += held
+        present_total += present
+        all_absent = held > 0 and present == 0.0
+        consecutive_warning |= previous_absent and all_absent
+        previous_absent = all_absent
+        missed = max(0.0, held_total - present_total)
+        channels.append((present_total / max(1.0, held_total), held_total / 9.0,
+                         missed / 9.0, float(consecutive_warning), float(missed >= 3.0)))
+    return np.asarray(channels, dtype=np.float32)
 
 
 def _load_active_days_cap(processed_dir: str) -> float:
@@ -54,54 +75,54 @@ def build_weekly_sequences(raw_dir: str = RAW_DIR, processed_dir: str = PROCESSE
         on="id_assessment",
         how="left"
     )
-    sa_merged["week"] = np.clip((sa_merged["date"] // 7).astype(int), 1, max_weeks)
+    sa_merged["week"], sa_merged["score_week"] = assessment_weeks(sa_merged)
     sa_merged["is_late"] = (sa_merged["date_submitted"] > sa_merged["date"]).astype(float)
 
-    student_vle_df["week"] = np.clip((student_vle_df["date"] // 7).astype(int) + 1, 1, max_weeks)
+    student_vle_df["week"] = event_week(student_vle_df["date"])
 
     student_ids = sorted(students_df["id_student"].unique())
     num_students = len(student_ids)
     seq_tensor = np.zeros((num_students, max_weeks, SEQ_DIM), dtype=np.float32)
 
+    vle_by_sv = dict(tuple(student_vle_df.groupby("id_student"))) if len(student_vle_df) > 0 else {}
+    sa_by_sv = dict(tuple(sa_merged.groupby("id_student"))) if len(sa_merged) > 0 else {}
+    att_by_sv = dict(tuple(student_att_df.groupby("id_student"))) if len(student_att_df) > 0 else {}
+
     for idx, s_id in enumerate(student_ids):
-        s_vle = student_vle_df[student_vle_df["id_student"] == s_id]
-        s_sa = sa_merged[sa_merged["id_student"] == s_id]
-        s_att = student_att_df[student_att_df["id_student"] == s_id] if len(student_att_df) > 0 else pd.DataFrame()
+        s_vle = vle_by_sv.get(s_id)
+        s_sa = sa_by_sv.get(s_id)
+        s_att = att_by_sv.get(s_id)
 
         cum_clicks = 0.0
-        last_score = 0.55
+        last_score = 0.0  # Unobserved until an explicit score release event.
         cum_subs = 0
         cum_late = 0
-        cum_attended = 0
-        cum_sessions = 0
+        reports = [(week, len(rows), float(rows["attended"].sum())) for week, rows in s_att.groupby("week")] if (s_att is not None and len(s_att)) else []
+        attendance = attendance_channels(reports, max_weeks)
         seen_days = set()
 
+        vle_by_wk = dict(tuple(s_vle.groupby("week"))) if (s_vle is not None and len(s_vle) > 0) else {}
+        sa_by_wk = dict(tuple(s_sa.groupby("week"))) if (s_sa is not None and len(s_sa) > 0) else {}
+        marks_by_wk = dict(tuple(s_sa.groupby("score_week"))) if (s_sa is not None and len(s_sa) > 0) else {}
+        module = students_df.loc[students_df.id_student == s_id, "code_module"].iloc[0]
+        module_deadlines = pd.to_numeric(assessments_df.loc[assessments_df.code_module == module, "date"], errors="coerce")
+
         for w in range(1, max_weeks + 1):
-            w_vle = s_vle[s_vle["week"] == w] if len(s_vle) > 0 else s_vle
-            w_clicks = float(w_vle["sum_click"].sum()) if len(w_vle) > 0 else 0.0
+            w_vle = vle_by_wk.get(w)
+            w_clicks = float(w_vle["sum_click"].sum()) if w_vle is not None else 0.0
             cum_clicks += w_clicks
-            if len(w_vle) > 0:
+            if w_vle is not None:
                 seen_days.update(w_vle["date"].tolist())
 
-            w_sa = s_sa[s_sa["week"] == w]
-            if len(w_sa) > 0:
-                last_score = float(w_sa["score"].mean()) / 100.0
+            w_sa = sa_by_wk.get(w)
+            if w_sa is not None and len(w_sa) > 0:
                 cum_subs += len(w_sa)
                 cum_late += int(w_sa["is_late"].sum())
+            marks = marks_by_wk.get(w)
+            if marks is not None and len(marks):
+                last_score = float(marks["score"].mean()) / 100.0
 
-            if len(s_att) > 0:
-                w_att = s_att[s_att["week"] == w]
-                if len(w_att) > 0:
-                    cum_sessions += len(w_att)
-                    cum_attended += int(w_att["attended"].sum())
-            else:
-                if w <= 15:
-                    cum_sessions += 1
-                    cum_attended += 1
-
-            cum_att_rate = cum_attended / float(max(1, cum_sessions))
-
-            expected_subs = w // 4
+            expected_subs = int((module_deadlines < w * 7).sum())
             missing_subs = max(0, expected_subs - cum_subs)
             late_or_missing_ratio = (cum_late + missing_subs) / max(1, expected_subs) if expected_subs > 0 else 0.0
 
@@ -109,7 +130,8 @@ def build_weekly_sequences(raw_dir: str = RAW_DIR, processed_dir: str = PROCESSE
             seq_tensor[idx, w - 1, 1] = min(1.0, cum_clicks / (w * 8.0))
             seq_tensor[idx, w - 1, 2] = last_score
             seq_tensor[idx, w - 1, 3] = min(1.0, late_or_missing_ratio)
-            seq_tensor[idx, w - 1, 4] = cum_att_rate
+            seq_tensor[idx, w - 1, 4] = attendance[w - 1, 0]
+            seq_tensor[idx, w - 1, 6:] = attendance[w - 1, 1:]
             seq_tensor[idx, w - 1, 5] = min(1.0, len(seen_days) / active_days_cap)
 
     out_t = torch.tensor(seq_tensor, dtype=torch.float)
@@ -118,13 +140,13 @@ def build_weekly_sequences(raw_dir: str = RAW_DIR, processed_dir: str = PROCESSE
 
 
 def filter_edges_by_cutoff_week(graph_data, edge_index_dict: dict, cutoff_week: int) -> dict:
-    if cutoff_week >= 16 or graph_data is None:
+    if graph_data is None:
         return edge_index_dict
 
     filtered = {}
     for edge_type, ei in edge_index_dict.items():
         store = graph_data[edge_type] if edge_type in graph_data.edge_types else None
-        if store is not None and hasattr(store, "edge_week") and store.edge_week is not None:
+        if store is not None and hasattr(store, "edge_week") and store.edge_week is not None and store.edge_week.size(0) == ei.size(1):
             mask = (store.edge_week <= cutoff_week)
             filtered[edge_type] = ei[:, mask]
         else:
@@ -193,9 +215,6 @@ class TemporalHGTModel(nn.Module):
           6: total_clicks_norm (causal up to cutoff_week)
           7: active_days_norm (causal up to cutoff_week, if present in graph & sequence)
         """
-        if cutoff_week >= 16:
-            return x_student
-
         causal_x = x_student.clone()
         last_step = seq_slice[:, -1, :]  # [w_clicks, cum_clicks, last_score, cum_late_ratio, cum_att_rate, cum_active_days]
         cum_clicks_norm = last_step[:, 1]
@@ -240,14 +259,15 @@ class TemporalHGTModel(nn.Module):
         return self.classifier(combined)
 
 
-def train_and_evaluate_temporal(epochs: int = 100):
+def train_and_evaluate_temporal(epochs: int = 100, raw_dir: str = RAW_DIR,
+                                processed_dir: str = PROCESSED_DIR, models_dir: str = MODELS_DIR):
     torch.manual_seed(42)
     np.random.seed(42)
-    os.makedirs(MODELS_DIR, exist_ok=True)
+    os.makedirs(models_dir, exist_ok=True)
 
-    graph_path = os.path.join(PROCESSED_DIR, "graph.pt")
+    graph_path = os.path.join(processed_dir, "graph.pt")
     data = torch.load(graph_path, weights_only=False)
-    x_seq = build_weekly_sequences(RAW_DIR, PROCESSED_DIR)
+    x_seq = build_weekly_sequences(raw_dir, processed_dir)
 
     in_dims = {nt: data[nt].x.size(-1) for nt in data.node_types}
     model = TemporalHGTModel(in_dims=in_dims, metadata=data.metadata(), seq_in_dim=x_seq.size(-1), hidden_channels=64, num_heads=4)
@@ -263,17 +283,35 @@ def train_and_evaluate_temporal(epochs: int = 100):
     test_mask = data["student"].test_mask
 
     best_score = -1.0
-    ckpt_path = os.path.join(MODELS_DIR, "best_temporal_hgt.pt")
+    ckpt_path = os.path.join(models_dir, "best_temporal_hgt.pt")
 
-    horizons = [2, 4, 8, 12, 16]
+    # Train a second attendance calendar using only training students. Their nine
+    # observed session outcomes and final labels are preserved in session order.
+    compact = x_seq.clone()
+    records = pd.read_csv(os.path.join(raw_dir, "studentAttendance.csv"))
+    records_by_sv = dict(tuple(records.groupby("id_student"))) if len(records) > 0 else {}
+    ids = pd.read_csv(os.path.join(processed_dir, "student_features.csv")).sort_values("node_idx").id_student.tolist()
+    schedule = list(range(1, 10))
+    for idx in torch.where(train_mask)[0].tolist():
+        s_rec = records_by_sv.get(ids[idx])
+        if s_rec is None or len(s_rec) != 9:
+            continue
+        sessions = s_rec.sort_values("session_no")
+        assigned = sessions.assign(course_week=schedule).groupby("course_week").attended
+        reports = [(week, len(values), float(values.sum())) for week, values in assigned]
+        channels = torch.from_numpy(attendance_channels(reports, 16))
+        compact[idx, :, 4] = channels[:, 0]
+        compact[idx, :, 6:] = channels[:, 1:]
+    horizons = [*range(1, 10), 12, 16]
+    train_horizons = [1, 2, 4, 6, 8, 9, 16]
     for epoch in range(1, epochs + 1):
         model.train()
         optimizer.zero_grad()
         total_loss = 0.0
-        for w in horizons:
-            logits = model(data.x_dict, data.edge_index_dict, x_seq, cutoff_week=w, graph_data=data)
+        for w in train_horizons:
+            logits = model(data.x_dict, data.edge_index_dict, compact if epoch % 2 else x_seq, cutoff_week=w, graph_data=data)
             total_loss = total_loss + criterion(logits[train_mask], data["student"].y[train_mask])
-        total_loss = total_loss / len(horizons)
+        total_loss = total_loss / len(train_horizons)
         total_loss.backward()
         optimizer.step()
 
@@ -322,7 +360,10 @@ def train_and_evaluate_temporal(epochs: int = 100):
                 best_val_f1 = vf1
                 best_th = float(th)
 
-        for w in [2, 4, 8, 12, 16]:
+        ckpt["threshold"] = float(best_th)
+        ckpt["causal_pipeline_version"] = 2
+        torch.save(ckpt, ckpt_path)
+        for w in horizons:
             logits = model(data.x_dict, data.edge_index_dict, x_seq, cutoff_week=w, graph_data=data)
             probs = torch.softmax(logits[test_mask], dim=-1)[:, 1].numpy()
             preds = (probs >= best_th).astype(int)
@@ -336,7 +377,7 @@ def train_and_evaluate_temporal(epochs: int = 100):
             key = f"Week_{w}"
             early_warning_results[key] = {
                 "week": w,
-                "label": f"Tuần {w} ({'Rất sớm' if w==2 else 'Sớm' if w==4 else 'Giữa kỳ' if w==8 else 'Cuối kỳ' if w==12 else 'Toàn kỳ'})",
+                "label": f"Tuần {w}",
                 "recall_risk": round(rec, 4),
                 "precision_risk": round(prec, 4),
                 "f1_macro": round(f1_m, 4),
@@ -345,7 +386,7 @@ def train_and_evaluate_temporal(epochs: int = 100):
             }
             print(f"{early_warning_results[key]['label']:<22} | {rec:<14.4f} | {f1_m:<12.4f} | {f1_r:<12.4f} | {auc:<10.4f}")
 
-    summary_path = os.path.join(PROCESSED_DIR, "benchmark_summary.json")
+    summary_path = os.path.join(processed_dir, "benchmark_summary.json")
     if os.path.exists(summary_path):
         with open(summary_path, "r", encoding="utf-8") as f:
             bench = json.load(f)
@@ -359,7 +400,7 @@ def train_and_evaluate_temporal(epochs: int = 100):
         with open(summary_path, "w", encoding="utf-8") as f:
             json.dump(bench, f, indent=2, ensure_ascii=False)
 
-    ew_path = os.path.join(PROCESSED_DIR, "early_warning_metrics.json")
+    ew_path = os.path.join(processed_dir, "early_warning_metrics.json")
     with open(ew_path, "w", encoding="utf-8") as f:
         json.dump(early_warning_results, f, indent=2, ensure_ascii=False)
     print(f"[OK] Saved Early Warning horizon metrics to: {ew_path}")

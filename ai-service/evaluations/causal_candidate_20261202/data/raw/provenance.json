@@ -1,0 +1,15 @@
+{
+  "source": "OULAD archive",
+  "causal_pipeline_version": 2,
+  "synthetic": false,
+  "students": 3000,
+  "sampling_seed": 42,
+  "prior_gpa": "unavailable; missing sentinel 0 only inside model tensors",
+  "classroom_attendance": "unavailable; no simulated attendance records",
+  "score_publication_time": "unavailable; exclude grades from temporal snapshots",
+  "vle_sampling": "catalog first420 sites; earliest event per observed student-week",
+  "limitations": [
+    "VLE click totals are sampled, not full engagement counts",
+    "Canonical presentation per module; not a chronological holdout"
+  ]
+}

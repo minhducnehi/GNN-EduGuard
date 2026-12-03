@@ -1,0 +1,3 @@
+body { margin: 0; padding: 8vh 24px; background: #f2f6fc; color: #152747; font: 17px/1.65 system-ui, sans-serif; }
+main { max-width: 650px; margin: auto; padding: 40px; background: white; border-radius: 24px; box-shadow: 0 12px 40px #15274712; }
+h1 { line-height: 1.2; font-size: 34px; } h2 { color: #285bd4; } p { color: #50617a; }

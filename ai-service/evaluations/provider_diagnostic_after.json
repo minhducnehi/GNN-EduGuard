@@ -1,0 +1,9 @@
+{
+  "reply": "Hiện chưa nhận được phản hồi hoàn chỉnh từ Gemini. Vui lòng thử lại sau.\n\n[Trả lời dự phòng theo dữ liệu hiện có]\nKh?ng c? c?u tr? l?i sinh th?nh; c?n th? l?i sau.",
+  "engine": "fallback",
+  "fallback_reason": "request_timeout",
+  "attempts": 2,
+  "latency_ms": 16968,
+  "synthetic_only": true,
+  "model": "gemini-3.6-flash"
+}

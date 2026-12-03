@@ -1,0 +1,19 @@
+@{ ViewData["Title"] = "Phản hồi cảnh báo"; }
+<div class="container py-4">
+    <h1 class="h4">Phản hồi cảnh báo học vụ</h1>
+    @if (TempData["WarningReplyReceived"] != null)
+    {
+        <p class="alert alert-success">EduGuard đã ghi nhận cam kết của bạn.</p>
+    }
+    else
+    {
+        <form asp-action="WarningReply" method="post">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <label for="code">Mã phản hồi trong email</label>
+            <input id="code" name="code" required maxlength="32" class="form-control mb-3" />
+            <label for="commitment">Cam kết khắc phục hoặc nhu cầu hỗ trợ</label>
+            <textarea id="commitment" name="commitment" required maxlength="2000" class="form-control mb-3"></textarea>
+            <button type="submit" class="btn btn-primary">Gửi phản hồi</button>
+        </form>
+    }
+</div>

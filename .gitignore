@@ -480,3 +480,7 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+/GNN-EduGuard/App_Data/weekly-attendance.json*
+/GNN-EduGuard/App_Data/attendance-sessions.json*
+/GNN-EduGuard/App_Data/assignment-grades.json*
+/GNN-EduGuard/App_Data/student-roster.json*

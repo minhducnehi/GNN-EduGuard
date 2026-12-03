@@ -1,0 +1,224 @@
+# Tra cứu trường dữ liệu bằng tiếng Việt
+
+Chọn tên trường để xem định nghĩa, cách dùng, mã gốc và các trường liên quan. Mỗi mục ghi rõ bộ dữ liệu để phân biệt những trường cùng tên nhưng khác đơn vị hoặc mốc quan sát.
+
+## Bộ dữ liệu sinh viên giả lập
+
+- [[tu-dien-truong/ZIP/buoi_da_hoc|Buổi đã tổ chức]] — `buoi_da_hoc`
+- [[tu-dien-truong/ZIP/bai_cho_cham|Bài đã nộp nhưng chưa được chấm]] — `bai_cho_cham`
+- [[tu-dien-truong/ZIP/buoi_vang_lien_tiep|Chuỗi buổi gần nhất có lịch và vắng trọn buổi]] — `buoi_vang_lien_tiep`
+- [[tu-dien-truong/ZIP/cho_o_gian_doan|Chỗ ở bị gián đoạn trong 30 ngày]] — `cho_o_gian_doan`
+- [[tu-dien-truong/ZIP/xu_ly|Cách xử lý dữ liệu sai]] — `xu_ly`
+- [[tu-dien-truong/ZIP/xu_ly_mong_doi|Cách xử lý mong đợi]] — `xu_ly_mong_doi`
+- [[tu-dien-truong/ZIP/muon_chuyen_nganh|Có nguyện vọng chuyển ngành]] — `muon_chuyen_nganh`
+- [[tu-dien-truong/ZIP/can_ho_tro_ket_noi|Có nhu cầu hỗ trợ kết nối học tập]] — `can_ho_tro_ket_noi`
+- [[tu-dien-truong/ZIP/co_thiet_bi_hoc|Có thiết bị đáp ứng môn]] — `co_thiet_bi_hoc`
+- [[tu-dien-truong/ZIP/mon_dung_lms|Có yêu cầu dùng hệ thống quản lý học tập]] — `mon_dung_lms`
+- [[tu-dien-truong/ZIP/can_dieu_chinh_tiep_can|Có yêu cầu điều chỉnh học liệu hoặc đánh giá]] — `can_dieu_chinh_tiep_can`
+- [[tu-dien-truong/ZIP/gia_han_hoc_phi_con_hieu_luc|Gia hạn học phí còn hiệu lực]] — `gia_han_hoc_phi_con_hieu_luc`
+- [[tu-dien-truong/ZIP/gia_tri_thu|Giá trị dùng để thử lỗi]] — `gia_tri_thu`
+- [[tu-dien-truong/ZIP/nguon_ho_tro_bi_gian_doan|Gián đoạn nguồn hỗ trợ tài chính]] — `nguon_ho_tro_bi_gian_doan`
+- [[tu-dien-truong/ZIP/gio_cham_soc_tuan|Giờ chăm sóc người thân trong tuần]] — `gio_cham_soc_tuan`
+- [[tu-dien-truong/ZIP/gio_lam_them_tuan|Giờ làm tuần do sinh viên tự báo cáo]] — `gio_lam_them_tuan`
+- [[tu-dien-truong/ZIP/hoc_ky|Học kỳ]] — `hoc_ky`
+- [[tu-dien-truong/ZIP/da_nop_cho_doi_soat|Học phí đã nộp đang chờ đối soát]] — `da_nop_cho_doi_soat`
+- [[tu-dien-truong/ZIP/ho_tro_hoc_tap_da_nhan|Hỗ trợ học tập đã nhận]] — `ho_tro_hoc_tap_da_nhan`
+- [[tu-dien-truong/ZIP/ho_tro_tai_chinh_da_nhan|Hỗ trợ tài chính đã nhận]] — `ho_tro_tai_chinh_da_nhan`
+- [[tu-dien-truong/ZIP/kieu|Kiểu dữ liệu]] — `kieu`
+- [[tu-dien-truong/ZIP/loai|Loại tình huống kiểm thử]] — `loai`
+- [[tu-dien-truong/ZIP/lan_lien_he_khong_thanh|Lần liên hệ chính thức chưa thành công trước mốc]] — `lan_lien_he_khong_thanh`
+- [[tu-dien-truong/ZIP/lan_hoc_mon|Lần đăng ký môn hiện tại]] — `lan_hoc_mon`
+- [[tu-dien-truong/ZIP/loi_diem_danh_chua_xu_ly|Lỗi điểm danh chưa xử lý]] — `loi_diem_danh_chua_xu_ly`
+- [[tu-dien-truong/ZIP/mien_gia_tri|Miền giá trị của trường]] — `mien_gia_tri`
+- [[tu-dien-truong/ZIP/ma_loi|Mã ca dữ liệu sai]] — `ma_loi`
+- [[tu-dien-truong/ZIP/ma_ca|Mã ca kiểm thử]] — `ma_ca`
+- [[tu-dien-truong/ZIP/ma_mon|Mã học phần]] — `ma_mon`
+- [[tu-dien-truong/ZIP/ma_mau|Mã mẫu dữ liệu]] — `ma_mau`
+- [[tu-dien-truong/ZIP/ma_sv|Mã sinh viên]] — `ma_sv`
+- [[tu-dien-truong/ZIP/tinh_huong|Mô tả tình huống giả lập]] — `tinh_huong`
+- [[tu-dien-truong/ZIP/muc|Mục hướng dẫn]] — `muc`
+- [[tu-dien-truong/ZIP/muc_tu_tin_hoc_tap|Mức tự tin trong học tập]] — `muc_tu_tin_hoc_tap`
+- [[tu-dien-truong/ZIP/muc_gan_ket_truong|Mức độ gắn kết với trường]] — `muc_gan_ket_truong`
+- [[tu-dien-truong/ZIP/muc_phu_hop_nganh|Mức độ phù hợp với ngành học]] — `muc_phu_hop_nganh`
+- [[tu-dien-truong/ZIP/ngoai_le_da_duyet|Ngoại lệ đã phê duyệt tại mốc]] — `ngoai_le_da_duyet`
+- [[tu-dien-truong/ZIP/nguon_de_xuat|Nguồn lấy dữ liệu đề xuất]] — `nguon_de_xuat`
+- [[tu-dien-truong/ZIP/nguon_nhan|Nguồn nhãn]] — `nguon_nhan`
+- [[tu-dien-truong/ZIP/ngay_chot_ket_qua|Ngày chốt kết quả]] — `ngay_chot_ket_qua`
+- [[tu-dien-truong/ZIP/ngay_chot|Ngày chốt đầu vào]] — `ngay_chot`
+- [[tu-dien-truong/ZIP/y_nghi_hoc|Nhãn thôi học]] — `y_nghi_hoc`
+- [[tu-dien-truong/ZIP/y_truot_mon|Nhãn trượt môn]] — `y_truot_mon`
+- [[tu-dien-truong/ZIP/nam_hoc|Năm học]] — `nam_hoc`
+- [[tu-dien-truong/ZIP/noi_dung|Nội dung của mục hướng dẫn]] — `noi_dung`
+- [[tu-dien-truong/ZIP/pham_vi|Phạm vi áp dụng của ca]] — `pham_vi`
+- [[tu-dien-truong/ZIP/xu_ly_thieu|Quy ước xử lý giá trị thiếu]] — `xu_ly_thieu`
+- [[tu-dien-truong/ZIP/buoi_trung_lich_hoc|Số buổi bị trùng lịch do tổ chức]] — `buoi_trung_lich_hoc`
+- [[tu-dien-truong/ZIP/so_buoi_co_lich_14_ngay|Số buổi thực sự có lịch trong 14 ngày trước mốc]] — `so_buoi_co_lich_14_ngay`
+- [[tu-dien-truong/ZIP/lan_di_muon|Số buổi đi muộn trong 6 buổi đã tổ chức]] — `lan_di_muon`
+- [[tu-dien-truong/ZIP/buoi_trung_ca_lam|Số buổi đã tổ chức bị trùng ca làm]] — `buoi_trung_ca_lam`
+- [[tu-dien-truong/ZIP/bai_duoc_gia_han|Số bài chưa nộp nhưng được gia hạn còn hiệu lực]] — `bai_duoc_gia_han`
+- [[tu-dien-truong/ZIP/bai_chua_nop_qua_han|Số bài quá hạn chưa nộp]] — `bai_chua_nop_qua_han`
+- [[tu-dien-truong/ZIP/bai_nop_dung_han|Số bài đã nộp đúng hạn]] — `bai_nop_dung_han`
+- [[tu-dien-truong/ZIP/bai_den_han|Số bài đã đến hạn tại mốc chốt]] — `bai_den_han`
+- [[tu-dien-truong/ZIP/bai_duoc_mien|Số bài được miễn]] — `bai_duoc_mien`
+- [[tu-dien-truong/ZIP/lan_hoat_dong_14_ngay|Số hoạt động trong 14 ngày]] — `lan_hoat_dong_14_ngay`
+- [[tu-dien-truong/ZIP/mon_truot_hk_truoc|Số học phần không đạt kỳ trước]] — `mon_truot_hk_truoc`
+- [[tu-dien-truong/ZIP/ngay_cho_phan_hoi_co_van|Số ngày chờ yêu cầu hỗ trợ còn mở]] — `ngay_cho_phan_hoi_co_van`
+- [[tu-dien-truong/ZIP/ngay_lms_loi_14_ngay|Số ngày hệ thống quản lý học tập gặp sự cố trong 14 ngày]] — `ngay_lms_loi_14_ngay`
+- [[tu-dien-truong/ZIP/ngay_gian_doan_do_suc_khoe|Số ngày học tập bị gián đoạn vì sức khỏe]] — `ngay_gian_doan_do_suc_khoe`
+- [[tu-dien-truong/ZIP/ngay_khong_lms|Số ngày kể từ lần dùng hệ thống quản lý học tập gần nhất]] — `ngay_khong_lms`
+- [[tu-dien-truong/ZIP/ngay_mat_mang_14_ngay|Số ngày mất mạng trong 14 ngày]] — `ngay_mat_mang_14_ngay`
+- [[tu-dien-truong/ZIP/ngay_qua_han_hoc_phi|Số ngày quá hạn học phí]] — `ngay_qua_han_hoc_phi`
+- [[tu-dien-truong/ZIP/tiet_vang|Số tiết vắng gồm nghỉ lẻ tiết]] — `tiet_vang`
+- [[tu-dien-truong/ZIP/thieu_hoc_lieu|Thiếu tài liệu hoặc dụng cụ bắt buộc]] — `thieu_hoc_lieu`
+- [[tu-dien-truong/ZIP/lien_he_da_xac_minh|Thông tin liên hệ được kiểm tra]] — `lien_he_da_xac_minh`
+- [[tu-dien-truong/ZIP/phut_di_lai_mot_chieu|Thời gian đi học một chiều]] — `phut_di_lai_mot_chieu`
+- [[tu-dien-truong/ZIP/thoi_diem|Thời điểm trường có thể được quan sát]] — `thoi_diem`
+- [[tu-dien-truong/ZIP/tiet_hoc_bu_duoc_cong_nhan|Tiết bù đã được công nhận]] — `tiet_hoc_bu_duoc_cong_nhan`
+- [[tu-dien-truong/ZIP/tiet_moi_buoi|Tiết mỗi buổi]] — `tiet_moi_buoi`
+- [[tu-dien-truong/ZIP/tiet_da_to_chuc|Tiết thực sự đã tổ chức]] — `tiet_da_to_chuc`
+- [[tu-dien-truong/ZIP/tiet_vang_co_phep|Trong số tiết vắng, số tiết được phép]] — `tiet_vang_co_phep`
+- [[tu-dien-truong/ZIP/ket_qua_mon|Trạng thái kết quả môn]] — `ket_qua_mon`
+- [[tu-dien-truong/ZIP/trang_thai_hoc_sau_moc|Trạng thái theo dõi tương lai]] — `trang_thai_hoc_sau_moc`
+- [[tu-dien-truong/ZIP/bang|Tên bảng nguồn]] — `bang`
+- [[tu-dien-truong/ZIP/ten_truong|Tên cột nguồn]] — `ten_truong`
+- [[tu-dien-truong/ZIP/truong|Tên trường được thử với dữ liệu sai]] — `truong`
+- [[tu-dien-truong/ZIP/tin_chi_da_dat_truoc_ky|Tín chỉ tích lũy trước học kỳ]] — `tin_chi_da_dat_truoc_ky`
+- [[tu-dien-truong/ZIP/tin_chi_dang_ky|Tín chỉ đăng ký toàn kỳ]] — `tin_chi_dang_ky`
+- [[tu-dien-truong/ZIP/tap|Tập dữ liệu của sinh viên]] — `tap`
+- [[tu-dien-truong/ZIP/buoi_ke_hoach|Tổng số buổi theo kế hoạch]] — `buoi_ke_hoach`
+- [[tu-dien-truong/ZIP/tiet_ke_hoach|Tổng số tiết theo kế hoạch]] — `tiet_ke_hoach`
+- [[tu-dien-truong/ZIP/bien_co_gia_dinh|Tự báo cáo có biến cố ảnh hưởng học trong 30 ngày]] — `bien_co_gia_dinh`
+- [[tu-dien-truong/ZIP/usage|Vai trò của trường]] — `usage`
+- [[tu-dien-truong/ZIP/tiet_vang_cuoi_mon|Vắng tích lũy cuối môn]] — `tiet_vang_cuoi_mon`
+- [[tu-dien-truong/ZIP/can_ho_tro_sinh_hoat|Yêu cầu hỗ trợ sinh hoạt tự nguyện]] — `can_ho_tro_sinh_hoat`
+- [[tu-dien-truong/ZIP/yeu_cau_ho_tro_tai_chinh|Yêu cầu hỗ trợ tài chính]] — `yeu_cau_ho_tro_tai_chinh`
+- [[tu-dien-truong/ZIP/yeu_cau_ho_tro_tam_ly|Yêu cầu hỗ trợ tâm lý]] — `yeu_cau_ho_tro_tam_ly`
+- [[tu-dien-truong/ZIP/dinh_nghia|Ý nghĩa của trường]] — `dinh_nghia`
+- [[tu-dien-truong/ZIP/da_bay_to_y_dinh_thoi_hoc|Ý định thôi học đã bày tỏ]] — `da_bay_to_y_dinh_thoi_hoc`
+- [[tu-dien-truong/ZIP/dieu_chinh_tiep_can_da_dap_ung|Điều chỉnh tiếp cận đã được đáp ứng]] — `dieu_chinh_tiep_can_da_dap_ung`
+- [[tu-dien-truong/ZIP/kiem_tra|Điều cần xác minh trong ca kiểm thử]] — `kiem_tra`
+- [[tu-dien-truong/ZIP/diem_bai_tap|Điểm bài tập đã chấm tại mốc quan sát]] — `diem_bai_tap`
+- [[tu-dien-truong/ZIP/diem_giua_ky|Điểm giữa kỳ đã chấm tại mốc quan sát]] — `diem_giua_ky`
+- [[tu-dien-truong/ZIP/diem_chan_doan|Điểm kiểm tra nền trước môn]] — `diem_chan_doan`
+- [[tu-dien-truong/ZIP/diem_tong_ket|Điểm kết thúc học phần]] — `diem_tong_ket`
+- [[tu-dien-truong/ZIP/diem_cuoi_ky_tuong_lai|Điểm thi cuối kỳ sau mốc]] — `diem_cuoi_ky_tuong_lai`
+- [[tu-dien-truong/ZIP/gpa_hk_truoc|Điểm trung bình học kỳ trước]] — `gpa_hk_truoc`
+- [[tu-dien-truong/ZIP/da_dat_tien_quyet|Đáp ứng học phần tiên quyết ở mốc chốt]] — `da_dat_tien_quyet`
+- [[tu-dien-truong/ZIP/de_cuong_da_cong_bo|Đã công bố tiêu chí học phần]] — `de_cuong_da_cong_bo`
+- [[tu-dien-truong/ZIP/dong_y_cung_cap_hoan_canh|Đồng ý cung cấp thông tin hoàn cảnh]] — `dong_y_cung_cap_hoan_canh`
+- [[tu-dien-truong/ZIP/dong_y_khao_sat|Đồng ý khảo sát tự nguyện]] — `dong_y_khao_sat`
+
+## Dữ liệu học tập trực tuyến OULAD
+
+- [[tu-dien-truong/OULAD/gender|Giới tính được ghi nhận]] — `gender`
+- [[tu-dien-truong/OULAD/code_module|Mã học phần]] — `code_module`
+- [[tu-dien-truong/OULAD/code_presentation|Mã đợt mở học phần]] — `code_presentation`
+- [[tu-dien-truong/OULAD/mean_submit_day|Ngày nộp bài trung bình tính từ đầu đợt học]] — `mean_submit_day`
+- [[tu-dien-truong/OULAD/date_registration|Ngày đăng ký tính tương đối với ngày bắt đầu đợt học]] — `date_registration`
+- [[tu-dien-truong/OULAD/fail_withdrawn|Nhãn không đạt hoặc rút học]] — `fail_withdrawn`
+- [[tu-dien-truong/OULAD/imd_band|Nhóm chỉ số thiếu thốn của khu vực cư trú]] — `imd_band`
+- [[tu-dien-truong/OULAD/age_band|Nhóm tuổi]] — `age_band`
+- [[tu-dien-truong/OULAD/num_assessments|Số bản ghi bài đánh giá đã nộp]] — `num_assessments`
+- [[tu-dien-truong/OULAD/vle_events|Số dòng nhật ký môi trường học tập trực tuyến của lượt đăng ký]] — `vle_events`
+- [[tu-dien-truong/OULAD/num_of_prev_attempts|Số lần học học phần trước đây]] — `num_of_prev_attempts`
+- [[tu-dien-truong/OULAD/studied_credits|Số tín chỉ đang học]] — `studied_credits`
+- [[tu-dien-truong/OULAD/highest_education|Trình độ học vấn cao nhất]] — `highest_education`
+- [[tu-dien-truong/OULAD/disability|Tình trạng khuyết tật khai báo]] — `disability`
+- [[tu-dien-truong/OULAD/total_clicks|Tổng lượt nhấp trong môi trường học trực tuyến]] — `total_clicks`
+- [[tu-dien-truong/OULAD/region|Vùng cư trú]] — `region`
+- [[tu-dien-truong/OULAD/mean_score|Điểm trung bình trên các bài có điểm của lượt đăng ký]] — `mean_score`
+
+## UCI – Tình trạng học tập của sinh viên
+
+- [[tu-dien-truong/UCI-Dropout/Course|Chương trình theo học]] — `Course`
+- [[tu-dien-truong/UCI-Dropout/GDP|Chỉ số tổng sản phẩm trong nước trong bộ dữ liệu]] — `GDP`
+- [[tu-dien-truong/UCI-Dropout/International|Có diện sinh viên quốc tế]] — `International`
+- [[tu-dien-truong/UCI-Dropout/Scholarship_holder|Có học bổng]] — `Scholarship holder`
+- [[tu-dien-truong/UCI-Dropout/Educational_special_needs|Có nhu cầu giáo dục đặc biệt]] — `Educational special needs`
+- [[tu-dien-truong/UCI-Dropout/Gender|Giới tính được ghi nhận]] — `Gender`
+- [[tu-dien-truong/UCI-Dropout/Daytime_evening_attendance|Hình thức học ban ngày hoặc buổi tối]] — `Daytime/evening attendance`
+- [[tu-dien-truong/UCI-Dropout/Father_s_qualification|Học vấn của cha]] — `Father's qualification`
+- [[tu-dien-truong/UCI-Dropout/Mother_s_qualification|Học vấn của mẹ]] — `Mother's qualification`
+- [[tu-dien-truong/UCI-Dropout/Father_s_occupation|Nghề nghiệp của cha]] — `Father's occupation`
+- [[tu-dien-truong/UCI-Dropout/Mother_s_occupation|Nghề nghiệp của mẹ]] — `Mother's occupation`
+- [[tu-dien-truong/UCI-Dropout/Application_mode|Phương thức nộp hồ sơ]] — `Application mode`
+- [[tu-dien-truong/UCI-Dropout/Nacionality|Quốc tịch]] — `Nacionality`
+- [[tu-dien-truong/UCI-Dropout/Curricular_units_1st_sem_without_evaluations|Số học phần chưa có lượt đánh giá trong học kỳ 1]] — `Curricular units 1st sem (without evaluations)`
+- [[tu-dien-truong/UCI-Dropout/Curricular_units_2nd_sem_without_evaluations|Số học phần chưa có lượt đánh giá trong học kỳ 2]] — `Curricular units 2nd sem (without evaluations)`
+- [[tu-dien-truong/UCI-Dropout/Curricular_units_1st_sem_enrolled|Số học phần đăng ký trong học kỳ 1]] — `Curricular units 1st sem (enrolled)`
+- [[tu-dien-truong/UCI-Dropout/Curricular_units_2nd_sem_enrolled|Số học phần đăng ký trong học kỳ 2]] — `Curricular units 2nd sem (enrolled)`
+- [[tu-dien-truong/UCI-Dropout/Curricular_units_1st_sem_credited|Số học phần được công nhận tín chỉ trong học kỳ 1]] — `Curricular units 1st sem (credited)`
+- [[tu-dien-truong/UCI-Dropout/Curricular_units_2nd_sem_credited|Số học phần được công nhận tín chỉ trong học kỳ 2]] — `Curricular units 2nd sem (credited)`
+- [[tu-dien-truong/UCI-Dropout/Curricular_units_1st_sem_approved|Số học phần đạt trong học kỳ 1]] — `Curricular units 1st sem (approved)`
+- [[tu-dien-truong/UCI-Dropout/Curricular_units_2nd_sem_approved|Số học phần đạt trong học kỳ 2]] — `Curricular units 2nd sem (approved)`
+- [[tu-dien-truong/UCI-Dropout/Curricular_units_1st_sem_evaluations|Số lượt đánh giá học phần trong học kỳ 1]] — `Curricular units 1st sem (evaluations)`
+- [[tu-dien-truong/UCI-Dropout/Curricular_units_2nd_sem_evaluations|Số lượt đánh giá học phần trong học kỳ 2]] — `Curricular units 2nd sem (evaluations)`
+- [[tu-dien-truong/UCI-Dropout/Application_order|Thứ tự nguyện vọng]] — `Application order`
+- [[tu-dien-truong/UCI-Dropout/Age_at_enrollment|Tuổi khi nhập học]] — `Age at enrollment`
+- [[tu-dien-truong/UCI-Dropout/Marital_status|Tình trạng hôn nhân]] — `Marital status`
+- [[tu-dien-truong/UCI-Dropout/Target|Tình trạng học tập]] — `Target`
+- [[tu-dien-truong/UCI-Dropout/Debtor|Tình trạng nợ]] — `Debtor`
+- [[tu-dien-truong/UCI-Dropout/Displaced|Tình trạng phải chuyển nơi ở khi theo học]] — `Displaced`
+- [[tu-dien-truong/UCI-Dropout/Tuition_fees_up_to_date|Tình trạng đóng học phí đúng hạn]] — `Tuition fees up to date`
+- [[tu-dien-truong/UCI-Dropout/Inflation_rate|Tỷ lệ lạm phát]] — `Inflation rate`
+- [[tu-dien-truong/UCI-Dropout/Unemployment_rate|Tỷ lệ thất nghiệp]] — `Unemployment rate`
+- [[tu-dien-truong/UCI-Dropout/Previous_qualification|Văn bằng trước khi nhập học]] — `Previous qualification`
+- [[tu-dien-truong/UCI-Dropout/Previous_qualification_grade|Điểm của văn bằng trước khi nhập học]] — `Previous qualification (grade)`
+- [[tu-dien-truong/UCI-Dropout/Curricular_units_1st_sem_grade|Điểm trung bình học phần trong học kỳ 1]] — `Curricular units 1st sem (grade)`
+- [[tu-dien-truong/UCI-Dropout/Curricular_units_2nd_sem_grade|Điểm trung bình học phần trong học kỳ 2]] — `Curricular units 2nd sem (grade)`
+- [[tu-dien-truong/UCI-Dropout/Admission_grade|Điểm tuyển sinh]] — `Admission grade`
+
+## UCI – Kết quả học tập phổ thông
+
+- [[tu-dien-truong/UCI-Performance/paid|Có học thêm trả phí cho môn]] — `paid`
+- [[tu-dien-truong/UCI-Performance/schoolsup|Có hỗ trợ học tập bổ sung từ trường]] — `schoolsup`
+- [[tu-dien-truong/UCI-Performance/famsup|Có hỗ trợ học tập từ gia đình]] — `famsup`
+- [[tu-dien-truong/UCI-Performance/internet|Có internet tại nhà]] — `internet`
+- [[tu-dien-truong/UCI-Performance/higher|Có nguyện vọng học tiếp bậc cao]] — `higher`
+- [[tu-dien-truong/UCI-Performance/romantic|Có quan hệ tình cảm]] — `romantic`
+- [[tu-dien-truong/UCI-Performance/activities|Có tham gia ngoại khóa]] — `activities`
+- [[tu-dien-truong/UCI-Performance/sex|Giới tính được ghi nhận]] — `sex`
+- [[tu-dien-truong/UCI-Performance/address|Khu vực cư trú thành thị hoặc nông thôn]] — `address`
+- [[tu-dien-truong/UCI-Performance/reason|Lý do chọn trường]] — `reason`
+- [[tu-dien-truong/UCI-Performance/health|Mức sức khỏe tự đánh giá]] — `health`
+- [[tu-dien-truong/UCI-Performance/freetime|Mức thời gian rảnh sau giờ học]] — `freetime`
+- [[tu-dien-truong/UCI-Performance/Walc|Mức tiêu thụ đồ uống có cồn cuối tuần]] — `Walc`
+- [[tu-dien-truong/UCI-Performance/Dalc|Mức tiêu thụ đồ uống có cồn ngày thường]] — `Dalc`
+- [[tu-dien-truong/UCI-Performance/famrel|Mức tự đánh giá quan hệ gia đình]] — `famrel`
+- [[tu-dien-truong/UCI-Performance/Fjob|Nghề của cha]] — `Fjob`
+- [[tu-dien-truong/UCI-Performance/Mjob|Nghề của mẹ]] — `Mjob`
+- [[tu-dien-truong/UCI-Performance/guardian|Người giám hộ]] — `guardian`
+- [[tu-dien-truong/UCI-Performance/G3_lt_10|Nhãn điểm cuối môn dưới 10 trên 20]] — `G3_lt_10`
+- [[tu-dien-truong/UCI-Performance/famsize|Nhóm quy mô gia đình]] — `famsize`
+- [[tu-dien-truong/UCI-Performance/traveltime|Nhóm thời gian đi từ nhà đến trường]] — `traveltime`
+- [[tu-dien-truong/UCI-Performance/studytime|Nhóm thời lượng tự học mỗi tuần]] — `studytime`
+- [[tu-dien-truong/UCI-Performance/failures|Số lần không đạt môn trước đây, theo mã nguồn]] — `failures`
+- [[tu-dien-truong/UCI-Performance/absences|Số lần vắng học]] — `absences`
+- [[tu-dien-truong/UCI-Performance/Fedu|Trình độ học vấn của cha]] — `Fedu`
+- [[tu-dien-truong/UCI-Performance/Medu|Trình độ học vấn của mẹ]] — `Medu`
+- [[tu-dien-truong/UCI-Performance/school|Trường đang học]] — `school`
+- [[tu-dien-truong/UCI-Performance/age|Tuổi học sinh]] — `age`
+- [[tu-dien-truong/UCI-Performance/Pstatus|Tình trạng sống cùng hoặc sống riêng của cha mẹ]] — `Pstatus`
+- [[tu-dien-truong/UCI-Performance/goout|Tần suất đi chơi với bạn]] — `goout`
+- [[tu-dien-truong/UCI-Performance/G3|Điểm cuối môn]] — `G3`
+- [[tu-dien-truong/UCI-Performance/G2|Điểm giai đoạn hai]] — `G2`
+- [[tu-dien-truong/UCI-Performance/G1|Điểm giai đoạn một]] — `G1`
+- [[tu-dien-truong/UCI-Performance/nursery|Đã học mẫu giáo]] — `nursery`
+
+## EduGuard
+
+- [[tu-dien-truong/EduGuard/studied_credits_norm|Khối lượng tín chỉ đã chuẩn hóa]] — `studied_credits_norm`
+- [[tu-dien-truong/EduGuard/weekly_clicks_norm|Lượt nhấp trong tuần đã chuẩn hóa]] — `weekly_clicks_norm`
+- [[tu-dien-truong/EduGuard/cumulative_clicks_norm|Lượt nhấp tích lũy đến tuần đang xét đã chuẩn hóa]] — `cumulative_clicks_norm`
+- [[tu-dien-truong/EduGuard/is_at_risk|Nhãn nguy cơ không đạt hoặc rút học]] — `is_at_risk`
+- [[tu-dien-truong/EduGuard/num_of_prev_attempts|Số lần học lại trước đó]] — `num_of_prev_attempts`
+- [[tu-dien-truong/EduGuard/active_days_norm|Số ngày có hoạt động đã chuẩn hóa]] — `active_days_norm`
+- [[tu-dien-truong/EduGuard/cumulative_active_days_norm|Số ngày hoạt động khác nhau tích lũy đã chuẩn hóa]] — `cumulative_active_days_norm`
+- [[tu-dien-truong/EduGuard/total_clicks_norm|Tổng lượt nhấp môi trường học tập trực tuyến đã chuẩn hóa]] — `total_clicks_norm`
+- [[tu-dien-truong/EduGuard/attendance_rate|Tỷ lệ buổi có mặt]] — `attendance_rate`
+- [[tu-dien-truong/EduGuard/submission_rate|Tỷ lệ bài đã nộp trên số bài của môn]] — `submission_rate`
+- [[tu-dien-truong/EduGuard/cumulative_attendance_rate|Tỷ lệ có mặt tích lũy đến tuần đang xét]] — `cumulative_attendance_rate`
+- [[tu-dien-truong/EduGuard/late_submission_rate|Tỷ lệ nộp muộn]] — `late_submission_rate`
+- [[tu-dien-truong/EduGuard/cumulative_late_ratio|Tỷ lệ nộp muộn tích lũy đến tuần đang xét]] — `cumulative_late_ratio`
+- [[tu-dien-truong/EduGuard/avg_score_norm|Điểm trung bình bài đánh giá chia cho 100]] — `avg_score_norm`
+- [[tu-dien-truong/EduGuard/weekly_score_norm|Điểm tuần đã chuẩn hóa, có thể dùng điểm ghi nhận gần nhất]] — `weekly_score_norm`

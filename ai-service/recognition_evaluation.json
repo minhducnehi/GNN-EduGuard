@@ -4,396 +4,87 @@
   "models": {
     "static": {
       "n": 45,
-      "positive_count": 29,
-      "precision": 0.9285714285714286,
-      "recall": 0.896551724137931,
-      "brier": 0.10035504400730133,
-      "mean_predicted_risk": 0.5355930924415588,
-      "observed_risk": 0.6444444444444445,
-      "roc_auc": 0.9741379310344828,
-      "threshold": 0.41,
+      "positive_count": 26,
+      "precision": 0.9583333333333334,
+      "recall": 0.8846153846153846,
+      "brier": 0.07452353835105896,
+      "mean_predicted_risk": 0.5671107172966003,
+      "observed_risk": 0.5777777777777777,
+      "roc_auc": 0.9757085020242915,
+      "threshold": 0.45,
       "recall_95pct_bootstrap_ci": [
-        0.7741244239631336,
+        0.75,
         1.0
       ],
       "subgroups": {
         "gender_code": {
           "0.0": {
-            "n": 17,
-            "positive_count": 10,
-            "precision": 1.0,
-            "recall": 1.0,
-            "brier": 0.05275968462228775,
-            "mean_predicted_risk": 0.549280047416687,
-            "observed_risk": 0.5882352941176471,
-            "roc_auc": 1.0
-          },
-          "1.0": {
-            "n": 28,
-            "positive_count": 19,
-            "precision": 0.8888888888888888,
-            "recall": 0.8421052631578947,
-            "brier": 0.12925221025943756,
-            "mean_predicted_risk": 0.527283251285553,
-            "observed_risk": 0.6785714285714286,
-            "roc_auc": 0.9532163742690059
-          }
-        },
-        "code_module": {
-          "CS101": {
-            "n": 7,
-            "positive_count": 1,
-            "precision": 0.0,
-            "recall": 0.0,
-            "brier": 0.14545606076717377,
-            "mean_predicted_risk": 0.2617834508419037,
-            "observed_risk": 0.14285714285714285,
-            "roc_auc": 0.6666666666666667
-          },
-          "CS201": {
-            "n": 10,
-            "positive_count": 7,
-            "precision": 1.0,
-            "recall": 0.8571428571428571,
-            "brier": 0.10456795990467072,
-            "mean_predicted_risk": 0.549900472164154,
-            "observed_risk": 0.7,
-            "roc_auc": 1.0
-          },
-          "CS301": {
-            "n": 17,
-            "positive_count": 12,
-            "precision": 1.0,
-            "recall": 1.0,
-            "brier": 0.06445395201444626,
-            "mean_predicted_risk": 0.6225830316543579,
-            "observed_risk": 0.7058823529411765,
-            "roc_auc": 1.0
-          },
-          "CS401": {
-            "n": 11,
-            "positive_count": 9,
-            "precision": 1.0,
-            "recall": 0.8888888888888888,
-            "brier": 0.12330795079469681,
-            "mean_predicted_risk": 0.5623902082443237,
-            "observed_risk": 0.8181818181818182,
-            "roc_auc": 1.0
-          }
-        }
-      },
-      "outcomes": {
-        "Distinction": {
-          "n": 1,
-          "flagged_count": 0,
-          "flagged_rate": 0.0
-        },
-        "Fail": {
-          "n": 15,
-          "flagged_count": 13,
-          "flagged_rate": 0.8666666666666667
-        },
-        "Pass": {
-          "n": 15,
-          "flagged_count": 2,
-          "flagged_rate": 0.13333333333333333
-        },
-        "Withdrawn": {
-          "n": 14,
-          "flagged_count": 13,
-          "flagged_rate": 0.9285714285714286
-        }
-      }
-    },
-    "week_2": {
-      "n": 45,
-      "positive_count": 29,
-      "precision": 0.8518518518518519,
-      "recall": 0.7931034482758621,
-      "brier": 0.18549999594688416,
-      "mean_predicted_risk": 0.5512281060218811,
-      "observed_risk": 0.6444444444444445,
-      "roc_auc": 0.8125,
-      "threshold": 0.48,
-      "recall_95pct_bootstrap_ci": [
-        0.64,
-        0.9285714285714286
-      ],
-      "subgroups": {
-        "gender_code": {
-          "0.0": {
-            "n": 17,
-            "positive_count": 10,
-            "precision": 0.8888888888888888,
-            "recall": 0.8,
-            "brier": 0.17093439400196075,
-            "mean_predicted_risk": 0.5163416862487793,
-            "observed_risk": 0.5882352941176471,
-            "roc_auc": 0.9142857142857144
-          },
-          "1.0": {
-            "n": 28,
-            "positive_count": 19,
-            "precision": 0.8333333333333334,
-            "recall": 0.7894736842105263,
-            "brier": 0.1943434178829193,
-            "mean_predicted_risk": 0.5724090337753296,
-            "observed_risk": 0.6785714285714286,
-            "roc_auc": 0.7485380116959065
-          }
-        },
-        "code_module": {
-          "CS101": {
-            "n": 7,
-            "positive_count": 1,
-            "precision": 0.3333333333333333,
-            "recall": 1.0,
-            "brier": 0.23336635529994965,
-            "mean_predicted_risk": 0.5213069915771484,
-            "observed_risk": 0.14285714285714285,
-            "roc_auc": 0.8333333333333334
-          },
-          "CS201": {
-            "n": 10,
-            "positive_count": 7,
-            "precision": 0.8333333333333334,
-            "recall": 0.7142857142857143,
-            "brier": 0.2089952677488327,
-            "mean_predicted_risk": 0.5413731336593628,
-            "observed_risk": 0.7,
-            "roc_auc": 0.7142857142857143
-          },
-          "CS301": {
-            "n": 17,
-            "positive_count": 12,
-            "precision": 0.9090909090909091,
-            "recall": 0.8333333333333334,
-            "brier": 0.16495771706104279,
-            "mean_predicted_risk": 0.5579827427864075,
-            "observed_risk": 0.7058823529411765,
-            "roc_auc": 0.8666666666666667
-          },
-          "CS401": {
-            "n": 11,
-            "positive_count": 9,
-            "precision": 1.0,
-            "recall": 0.7777777777777778,
-            "brier": 0.16542744636535645,
-            "mean_predicted_risk": 0.5687887072563171,
-            "observed_risk": 0.8181818181818182,
-            "roc_auc": 0.9444444444444444
-          }
-        }
-      },
-      "outcomes": {
-        "Distinction": {
-          "n": 1,
-          "flagged_count": 0,
-          "flagged_rate": 0.0
-        },
-        "Fail": {
-          "n": 15,
-          "flagged_count": 12,
-          "flagged_rate": 0.8
-        },
-        "Pass": {
-          "n": 15,
-          "flagged_count": 4,
-          "flagged_rate": 0.26666666666666666
-        },
-        "Withdrawn": {
-          "n": 14,
-          "flagged_count": 11,
-          "flagged_rate": 0.7857142857142857
-        }
-      }
-    },
-    "week_4": {
-      "n": 45,
-      "positive_count": 29,
-      "precision": 0.8620689655172413,
-      "recall": 0.8620689655172413,
-      "brier": 0.14785903692245483,
-      "mean_predicted_risk": 0.5859882831573486,
-      "observed_risk": 0.6444444444444445,
-      "roc_auc": 0.8857758620689655,
-      "threshold": 0.48,
-      "recall_95pct_bootstrap_ci": [
-        0.7241379310344828,
-        0.967741935483871
-      ],
-      "subgroups": {
-        "gender_code": {
-          "0.0": {
-            "n": 17,
-            "positive_count": 10,
-            "precision": 0.9090909090909091,
-            "recall": 1.0,
-            "brier": 0.1298716962337494,
-            "mean_predicted_risk": 0.559036374092102,
-            "observed_risk": 0.5882352941176471,
-            "roc_auc": 0.9714285714285715
-          },
-          "1.0": {
-            "n": 28,
-            "positive_count": 19,
-            "precision": 0.8333333333333334,
-            "recall": 0.7894736842105263,
-            "brier": 0.15877993404865265,
-            "mean_predicted_risk": 0.60235196352005,
-            "observed_risk": 0.6785714285714286,
-            "roc_auc": 0.8362573099415206
-          }
-        },
-        "code_module": {
-          "CS101": {
-            "n": 7,
-            "positive_count": 1,
-            "precision": 0.3333333333333333,
-            "recall": 1.0,
-            "brier": 0.20529116690158844,
-            "mean_predicted_risk": 0.5067351460456848,
-            "observed_risk": 0.14285714285714285,
-            "roc_auc": 1.0
-          },
-          "CS201": {
-            "n": 10,
-            "positive_count": 7,
-            "precision": 0.8571428571428571,
-            "recall": 0.8571428571428571,
-            "brier": 0.14732874929904938,
-            "mean_predicted_risk": 0.5875434279441833,
-            "observed_risk": 0.7,
-            "roc_auc": 0.8571428571428572
-          },
-          "CS301": {
-            "n": 17,
+            "n": 25,
             "positive_count": 12,
             "precision": 0.9166666666666666,
             "recall": 0.9166666666666666,
-            "brier": 0.1280575841665268,
-            "mean_predicted_risk": 0.6033663153648376,
-            "observed_risk": 0.7058823529411765,
-            "roc_auc": 0.9333333333333333
-          },
-          "CS401": {
-            "n": 11,
-            "positive_count": 9,
-            "precision": 1.0,
-            "recall": 0.7777777777777778,
-            "brier": 0.14239569008350372,
-            "mean_predicted_risk": 0.6081512570381165,
-            "observed_risk": 0.8181818181818182,
-            "roc_auc": 0.9444444444444444
-          }
-        }
-      },
-      "outcomes": {
-        "Distinction": {
-          "n": 1,
-          "flagged_count": 0,
-          "flagged_rate": 0.0
-        },
-        "Fail": {
-          "n": 15,
-          "flagged_count": 13,
-          "flagged_rate": 0.8666666666666667
-        },
-        "Pass": {
-          "n": 15,
-          "flagged_count": 4,
-          "flagged_rate": 0.26666666666666666
-        },
-        "Withdrawn": {
-          "n": 14,
-          "flagged_count": 12,
-          "flagged_rate": 0.8571428571428571
-        }
-      }
-    },
-    "week_8": {
-      "n": 45,
-      "positive_count": 29,
-      "precision": 0.896551724137931,
-      "recall": 0.896551724137931,
-      "brier": 0.10978779196739197,
-      "mean_predicted_risk": 0.589103639125824,
-      "observed_risk": 0.6444444444444445,
-      "roc_auc": 0.9568965517241379,
-      "threshold": 0.48,
-      "recall_95pct_bootstrap_ci": [
-        0.7727272727272727,
-        1.0
-      ],
-      "subgroups": {
-        "gender_code": {
-          "0.0": {
-            "n": 17,
-            "positive_count": 10,
-            "precision": 1.0,
-            "recall": 0.9,
-            "brier": 0.08762452751398087,
-            "mean_predicted_risk": 0.5659273266792297,
-            "observed_risk": 0.5882352941176471,
-            "roc_auc": 1.0
+            "brier": 0.07389518618583679,
+            "mean_predicted_risk": 0.5321049094200134,
+            "observed_risk": 0.48,
+            "roc_auc": 0.9743589743589742
           },
           "1.0": {
-            "n": 28,
-            "positive_count": 19,
-            "precision": 0.85,
-            "recall": 0.8947368421052632,
-            "brier": 0.12324406951665878,
-            "mean_predicted_risk": 0.6031748652458191,
-            "observed_risk": 0.6785714285714286,
-            "roc_auc": 0.9298245614035088
+            "n": 20,
+            "positive_count": 14,
+            "precision": 1.0,
+            "recall": 0.8571428571428571,
+            "brier": 0.07530897855758667,
+            "mean_predicted_risk": 0.610867977142334,
+            "observed_risk": 0.7,
+            "roc_auc": 0.9880952380952381
           }
         },
         "code_module": {
           "CS101": {
-            "n": 7,
-            "positive_count": 1,
-            "precision": 0.3333333333333333,
+            "n": 10,
+            "positive_count": 6,
+            "precision": 1.0,
             "recall": 1.0,
-            "brier": 0.15365879237651825,
-            "mean_predicted_risk": 0.420619398355484,
-            "observed_risk": 0.14285714285714285,
+            "brier": 0.04301578179001808,
+            "mean_predicted_risk": 0.5719952583312988,
+            "observed_risk": 0.6,
             "roc_auc": 1.0
           },
           "CS201": {
             "n": 10,
             "positive_count": 7,
-            "precision": 0.875,
+            "precision": 1.0,
             "recall": 1.0,
-            "brier": 0.09550733864307404,
-            "mean_predicted_risk": 0.6470579504966736,
+            "brier": 0.04295312613248825,
+            "mean_predicted_risk": 0.6910048723220825,
             "observed_risk": 0.7,
-            "roc_auc": 0.9523809523809524
+            "roc_auc": 1.0
           },
           "CS301": {
-            "n": 17,
-            "positive_count": 12,
+            "n": 11,
+            "positive_count": 8,
             "precision": 1.0,
-            "recall": 0.9166666666666666,
-            "brier": 0.08526497334241867,
-            "mean_predicted_risk": 0.6271618604660034,
-            "observed_risk": 0.7058823529411765,
+            "recall": 0.75,
+            "brier": 0.08411432057619095,
+            "mean_predicted_risk": 0.5905657410621643,
+            "observed_risk": 0.7272727272727273,
             "roc_auc": 1.0
           },
           "CS401": {
-            "n": 11,
-            "positive_count": 9,
-            "precision": 1.0,
-            "recall": 0.7777777777777778,
-            "brier": 0.13275106251239777,
-            "mean_predicted_risk": 0.58481764793396,
-            "observed_risk": 0.8181818181818182,
-            "roc_auc": 1.0
+            "n": 14,
+            "positive_count": 5,
+            "precision": 0.8,
+            "recall": 0.8,
+            "brier": 0.11204375326633453,
+            "mean_predicted_risk": 0.45669713616371155,
+            "observed_risk": 0.35714285714285715,
+            "roc_auc": 0.9111111111111112
           }
         }
       },
       "outcomes": {
         "Distinction": {
-          "n": 1,
+          "n": 3,
           "flagged_count": 0,
           "flagged_rate": 0.0
         },
@@ -403,219 +94,528 @@
           "flagged_rate": 0.9333333333333333
         },
         "Pass": {
-          "n": 15,
-          "flagged_count": 3,
-          "flagged_rate": 0.2
+          "n": 16,
+          "flagged_count": 1,
+          "flagged_rate": 0.0625
         },
         "Withdrawn": {
-          "n": 14,
-          "flagged_count": 12,
-          "flagged_rate": 0.8571428571428571
+          "n": 11,
+          "flagged_count": 9,
+          "flagged_rate": 0.8181818181818182
+        }
+      }
+    },
+    "week_2": {
+      "n": 45,
+      "positive_count": 26,
+      "precision": 0.8214285714285714,
+      "recall": 0.8846153846153846,
+      "brier": 0.14919976890087128,
+      "mean_predicted_risk": 0.5767368078231812,
+      "observed_risk": 0.5777777777777777,
+      "roc_auc": 0.888663967611336,
+      "threshold": 0.48,
+      "recall_95pct_bootstrap_ci": [
+        0.7497685185185186,
+        1.0
+      ],
+      "subgroups": {
+        "gender_code": {
+          "0.0": {
+            "n": 25,
+            "positive_count": 12,
+            "precision": 0.7692307692307693,
+            "recall": 0.8333333333333334,
+            "brier": 0.16801173985004425,
+            "mean_predicted_risk": 0.5615247488021851,
+            "observed_risk": 0.48,
+            "roc_auc": 0.8525641025641025
+          },
+          "1.0": {
+            "n": 20,
+            "positive_count": 14,
+            "precision": 0.8666666666666667,
+            "recall": 0.9285714285714286,
+            "brier": 0.12568482756614685,
+            "mean_predicted_risk": 0.5957521200180054,
+            "observed_risk": 0.7,
+            "roc_auc": 0.9642857142857143
+          }
+        },
+        "code_module": {
+          "CS101": {
+            "n": 10,
+            "positive_count": 6,
+            "precision": 0.8571428571428571,
+            "recall": 1.0,
+            "brier": 0.08403666317462921,
+            "mean_predicted_risk": 0.6359947919845581,
+            "observed_risk": 0.6,
+            "roc_auc": 1.0
+          },
+          "CS201": {
+            "n": 10,
+            "positive_count": 7,
+            "precision": 1.0,
+            "recall": 0.8571428571428571,
+            "brier": 0.13018155097961426,
+            "mean_predicted_risk": 0.5925981402397156,
+            "observed_risk": 0.7,
+            "roc_auc": 1.0
+          },
+          "CS301": {
+            "n": 11,
+            "positive_count": 8,
+            "precision": 0.875,
+            "recall": 0.875,
+            "brier": 0.14947083592414856,
+            "mean_predicted_risk": 0.5502573847770691,
+            "observed_risk": 0.7272727272727273,
+            "roc_auc": 0.9583333333333334
+          },
+          "CS401": {
+            "n": 14,
+            "positive_count": 5,
+            "precision": 0.5714285714285714,
+            "recall": 0.8,
+            "brier": 0.20911633968353271,
+            "mean_predicted_risk": 0.5438857078552246,
+            "observed_risk": 0.35714285714285715,
+            "roc_auc": 0.7777777777777778
+          }
+        }
+      },
+      "outcomes": {
+        "Distinction": {
+          "n": 3,
+          "flagged_count": 1,
+          "flagged_rate": 0.3333333333333333
+        },
+        "Fail": {
+          "n": 15,
+          "flagged_count": 14,
+          "flagged_rate": 0.9333333333333333
+        },
+        "Pass": {
+          "n": 16,
+          "flagged_count": 4,
+          "flagged_rate": 0.25
+        },
+        "Withdrawn": {
+          "n": 11,
+          "flagged_count": 9,
+          "flagged_rate": 0.8181818181818182
+        }
+      }
+    },
+    "week_4": {
+      "n": 45,
+      "positive_count": 26,
+      "precision": 0.8888888888888888,
+      "recall": 0.9230769230769231,
+      "brier": 0.11019054800271988,
+      "mean_predicted_risk": 0.581139087677002,
+      "observed_risk": 0.5777777777777777,
+      "roc_auc": 0.937246963562753,
+      "threshold": 0.48,
+      "recall_95pct_bootstrap_ci": [
+        0.8,
+        1.0
+      ],
+      "subgroups": {
+        "gender_code": {
+          "0.0": {
+            "n": 25,
+            "positive_count": 12,
+            "precision": 0.7692307692307693,
+            "recall": 0.8333333333333334,
+            "brier": 0.13252650201320648,
+            "mean_predicted_risk": 0.558344304561615,
+            "observed_risk": 0.48,
+            "roc_auc": 0.9102564102564104
+          },
+          "1.0": {
+            "n": 20,
+            "positive_count": 14,
+            "precision": 1.0,
+            "recall": 1.0,
+            "brier": 0.08227062970399857,
+            "mean_predicted_risk": 0.6096324920654297,
+            "observed_risk": 0.7,
+            "roc_auc": 1.0
+          }
+        },
+        "code_module": {
+          "CS101": {
+            "n": 10,
+            "positive_count": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "brier": 0.04323817789554596,
+            "mean_predicted_risk": 0.6109822392463684,
+            "observed_risk": 0.6,
+            "roc_auc": 1.0
+          },
+          "CS201": {
+            "n": 10,
+            "positive_count": 7,
+            "precision": 1.0,
+            "recall": 0.8571428571428571,
+            "brier": 0.10376393795013428,
+            "mean_predicted_risk": 0.6237705945968628,
+            "observed_risk": 0.7,
+            "roc_auc": 1.0
+          },
+          "CS301": {
+            "n": 11,
+            "positive_count": 8,
+            "precision": 1.0,
+            "recall": 0.875,
+            "brier": 0.10338718444108963,
+            "mean_predicted_risk": 0.5915504097938538,
+            "observed_risk": 0.7272727272727273,
+            "roc_auc": 0.9583333333333334
+          },
+          "CS401": {
+            "n": 14,
+            "positive_count": 5,
+            "precision": 0.625,
+            "recall": 1.0,
+            "brier": 0.1679496467113495,
+            "mean_predicted_risk": 0.5211910605430603,
+            "observed_risk": 0.35714285714285715,
+            "roc_auc": 0.888888888888889
+          }
+        }
+      },
+      "outcomes": {
+        "Distinction": {
+          "n": 3,
+          "flagged_count": 0,
+          "flagged_rate": 0.0
+        },
+        "Fail": {
+          "n": 15,
+          "flagged_count": 14,
+          "flagged_rate": 0.9333333333333333
+        },
+        "Pass": {
+          "n": 16,
+          "flagged_count": 3,
+          "flagged_rate": 0.1875
+        },
+        "Withdrawn": {
+          "n": 11,
+          "flagged_count": 10,
+          "flagged_rate": 0.9090909090909091
+        }
+      }
+    },
+    "week_8": {
+      "n": 45,
+      "positive_count": 26,
+      "precision": 0.92,
+      "recall": 0.8846153846153846,
+      "brier": 0.07637378573417664,
+      "mean_predicted_risk": 0.5898181200027466,
+      "observed_risk": 0.5777777777777777,
+      "roc_auc": 0.9716599190283401,
+      "threshold": 0.48,
+      "recall_95pct_bootstrap_ci": [
+        0.75,
+        1.0
+      ],
+      "subgroups": {
+        "gender_code": {
+          "0.0": {
+            "n": 25,
+            "positive_count": 12,
+            "precision": 0.8333333333333334,
+            "recall": 0.8333333333333334,
+            "brier": 0.09991499036550522,
+            "mean_predicted_risk": 0.543928325176239,
+            "observed_risk": 0.48,
+            "roc_auc": 0.9551282051282051
+          },
+          "1.0": {
+            "n": 20,
+            "positive_count": 14,
+            "precision": 1.0,
+            "recall": 0.9285714285714286,
+            "brier": 0.04694729298353195,
+            "mean_predicted_risk": 0.6471803784370422,
+            "observed_risk": 0.7,
+            "roc_auc": 1.0
+          }
+        },
+        "code_module": {
+          "CS101": {
+            "n": 10,
+            "positive_count": 6,
+            "precision": 1.0,
+            "recall": 0.8333333333333334,
+            "brier": 0.05100937932729721,
+            "mean_predicted_risk": 0.5644209384918213,
+            "observed_risk": 0.6,
+            "roc_auc": 1.0
+          },
+          "CS201": {
+            "n": 10,
+            "positive_count": 7,
+            "precision": 1.0,
+            "recall": 0.8571428571428571,
+            "brier": 0.04971274361014366,
+            "mean_predicted_risk": 0.6490849256515503,
+            "observed_risk": 0.7,
+            "roc_auc": 1.0
+          },
+          "CS301": {
+            "n": 11,
+            "positive_count": 8,
+            "precision": 1.0,
+            "recall": 0.875,
+            "brier": 0.06468456983566284,
+            "mean_predicted_risk": 0.6316827535629272,
+            "observed_risk": 0.7272727272727273,
+            "roc_auc": 1.0
+          },
+          "CS401": {
+            "n": 14,
+            "positive_count": 5,
+            "precision": 0.7142857142857143,
+            "recall": 1.0,
+            "brier": 0.12271922081708908,
+            "mean_predicted_risk": 0.5327318906784058,
+            "observed_risk": 0.35714285714285715,
+            "roc_auc": 0.9777777777777777
+          }
+        }
+      },
+      "outcomes": {
+        "Distinction": {
+          "n": 3,
+          "flagged_count": 0,
+          "flagged_rate": 0.0
+        },
+        "Fail": {
+          "n": 15,
+          "flagged_count": 14,
+          "flagged_rate": 0.9333333333333333
+        },
+        "Pass": {
+          "n": 16,
+          "flagged_count": 2,
+          "flagged_rate": 0.125
+        },
+        "Withdrawn": {
+          "n": 11,
+          "flagged_count": 9,
+          "flagged_rate": 0.8181818181818182
         }
       }
     },
     "week_12": {
       "n": 45,
-      "positive_count": 29,
-      "precision": 0.9,
-      "recall": 0.9310344827586207,
-      "brier": 0.0969218984246254,
-      "mean_predicted_risk": 0.6076986789703369,
-      "observed_risk": 0.6444444444444445,
-      "roc_auc": 0.9633620689655172,
+      "positive_count": 26,
+      "precision": 0.92,
+      "recall": 0.8846153846153846,
+      "brier": 0.07815657556056976,
+      "mean_predicted_risk": 0.5927552580833435,
+      "observed_risk": 0.5777777777777777,
+      "roc_auc": 0.9635627530364372,
       "threshold": 0.48,
       "recall_95pct_bootstrap_ci": [
-        0.8275862068965517,
+        0.75,
         1.0
       ],
       "subgroups": {
         "gender_code": {
           "0.0": {
-            "n": 17,
-            "positive_count": 10,
-            "precision": 1.0,
-            "recall": 0.9,
-            "brier": 0.07696712762117386,
-            "mean_predicted_risk": 0.588074266910553,
-            "observed_risk": 0.5882352941176471,
-            "roc_auc": 0.9857142857142858
+            "n": 25,
+            "positive_count": 12,
+            "precision": 0.8333333333333334,
+            "recall": 0.8333333333333334,
+            "brier": 0.11306232213973999,
+            "mean_predicted_risk": 0.5508978962898254,
+            "observed_risk": 0.48,
+            "roc_auc": 0.9294871794871795
           },
           "1.0": {
-            "n": 28,
-            "positive_count": 19,
-            "precision": 0.8571428571428571,
-            "recall": 0.9473684210526315,
-            "brier": 0.10903729498386383,
-            "mean_predicted_risk": 0.6196134686470032,
-            "observed_risk": 0.6785714285714286,
-            "roc_auc": 0.9473684210526315
+            "n": 20,
+            "positive_count": 14,
+            "precision": 1.0,
+            "recall": 0.9285714285714286,
+            "brier": 0.03452437371015549,
+            "mean_predicted_risk": 0.6450769901275635,
+            "observed_risk": 0.7,
+            "roc_auc": 1.0
           }
         },
         "code_module": {
           "CS101": {
-            "n": 7,
-            "positive_count": 1,
-            "precision": 0.3333333333333333,
-            "recall": 1.0,
-            "brier": 0.16353048384189606,
-            "mean_predicted_risk": 0.41043540835380554,
-            "observed_risk": 0.14285714285714285,
+            "n": 10,
+            "positive_count": 6,
+            "precision": 1.0,
+            "recall": 0.8333333333333334,
+            "brier": 0.06503970921039581,
+            "mean_predicted_risk": 0.5498923063278198,
+            "observed_risk": 0.6,
             "roc_auc": 1.0
           },
           "CS201": {
             "n": 10,
             "positive_count": 7,
-            "precision": 0.875,
-            "recall": 1.0,
-            "brier": 0.07587958872318268,
-            "mean_predicted_risk": 0.6620251536369324,
+            "precision": 1.0,
+            "recall": 0.8571428571428571,
+            "brier": 0.044583603739738464,
+            "mean_predicted_risk": 0.6502182483673096,
             "observed_risk": 0.7,
-            "roc_auc": 0.9523809523809524
+            "roc_auc": 1.0
           },
           "CS301": {
-            "n": 17,
-            "positive_count": 12,
+            "n": 11,
+            "positive_count": 8,
             "precision": 1.0,
-            "recall": 1.0,
-            "brier": 0.06898416578769684,
-            "mean_predicted_risk": 0.6564475893974304,
-            "observed_risk": 0.7058823529411765,
+            "recall": 0.875,
+            "brier": 0.05034135654568672,
+            "mean_predicted_risk": 0.6476401090621948,
+            "observed_risk": 0.7272727272727273,
             "roc_auc": 1.0
           },
           "CS401": {
-            "n": 11,
-            "positive_count": 9,
-            "precision": 1.0,
-            "recall": 0.7777777777777778,
-            "brier": 0.11684047430753708,
-            "mean_predicted_risk": 0.6085028052330017,
-            "observed_risk": 0.8181818181818182,
-            "roc_auc": 1.0
+            "n": 14,
+            "positive_count": 5,
+            "precision": 0.7142857142857143,
+            "recall": 1.0,
+            "brier": 0.13336126506328583,
+            "mean_predicted_risk": 0.5392030477523804,
+            "observed_risk": 0.35714285714285715,
+            "roc_auc": 0.9333333333333333
           }
         }
       },
       "outcomes": {
         "Distinction": {
-          "n": 1,
+          "n": 3,
           "flagged_count": 0,
           "flagged_rate": 0.0
         },
         "Fail": {
           "n": 15,
-          "flagged_count": 15,
-          "flagged_rate": 1.0
+          "flagged_count": 14,
+          "flagged_rate": 0.9333333333333333
         },
         "Pass": {
-          "n": 15,
-          "flagged_count": 3,
-          "flagged_rate": 0.2
+          "n": 16,
+          "flagged_count": 2,
+          "flagged_rate": 0.125
         },
         "Withdrawn": {
-          "n": 14,
-          "flagged_count": 12,
-          "flagged_rate": 0.8571428571428571
+          "n": 11,
+          "flagged_count": 9,
+          "flagged_rate": 0.8181818181818182
         }
       }
     },
     "week_16": {
       "n": 45,
-      "positive_count": 29,
-      "precision": 0.8787878787878788,
-      "recall": 1.0,
-      "brier": 0.08000069111585617,
-      "mean_predicted_risk": 0.6588147282600403,
-      "observed_risk": 0.6444444444444445,
-      "roc_auc": 0.9892241379310345,
+      "positive_count": 26,
+      "precision": 0.9259259259259259,
+      "recall": 0.9615384615384616,
+      "brier": 0.07559533417224884,
+      "mean_predicted_risk": 0.5952160954475403,
+      "observed_risk": 0.5777777777777777,
+      "roc_auc": 0.9696356275303645,
       "threshold": 0.48,
       "recall_95pct_bootstrap_ci": [
-        1.0,
+        0.88,
         1.0
       ],
       "subgroups": {
         "gender_code": {
           "0.0": {
-            "n": 17,
-            "positive_count": 10,
-            "precision": 0.9090909090909091,
-            "recall": 1.0,
-            "brier": 0.07132969796657562,
-            "mean_predicted_risk": 0.6331102252006531,
-            "observed_risk": 0.5882352941176471,
-            "roc_auc": 1.0
+            "n": 25,
+            "positive_count": 12,
+            "precision": 0.8461538461538461,
+            "recall": 0.9166666666666666,
+            "brier": 0.11139113456010818,
+            "mean_predicted_risk": 0.5575969219207764,
+            "observed_risk": 0.48,
+            "roc_auc": 0.9487179487179488
           },
           "1.0": {
-            "n": 28,
-            "positive_count": 19,
-            "precision": 0.8636363636363636,
+            "n": 20,
+            "positive_count": 14,
+            "precision": 1.0,
             "recall": 1.0,
-            "brier": 0.08526521921157837,
-            "mean_predicted_risk": 0.6744211912155151,
-            "observed_risk": 0.6785714285714286,
-            "roc_auc": 0.9824561403508771
+            "brier": 0.03085057996213436,
+            "mean_predicted_risk": 0.6422401070594788,
+            "observed_risk": 0.7,
+            "roc_auc": 1.0
           }
         },
         "code_module": {
           "CS101": {
-            "n": 7,
-            "positive_count": 1,
-            "precision": 0.3333333333333333,
-            "recall": 1.0,
-            "brier": 0.18572954833507538,
-            "mean_predicted_risk": 0.45393720269203186,
-            "observed_risk": 0.14285714285714285,
+            "n": 10,
+            "positive_count": 6,
+            "precision": 1.0,
+            "recall": 0.8333333333333334,
+            "brier": 0.06656824797391891,
+            "mean_predicted_risk": 0.5498648881912231,
+            "observed_risk": 0.6,
             "roc_auc": 1.0
           },
           "CS201": {
             "n": 10,
             "positive_count": 7,
-            "precision": 0.875,
+            "precision": 1.0,
             "recall": 1.0,
-            "brier": 0.06902043521404266,
-            "mean_predicted_risk": 0.7004438638687134,
+            "brier": 0.03363175317645073,
+            "mean_predicted_risk": 0.6612856984138489,
             "observed_risk": 0.7,
             "roc_auc": 1.0
           },
           "CS301": {
-            "n": 17,
-            "positive_count": 12,
-            "precision": 0.9230769230769231,
+            "n": 11,
+            "positive_count": 8,
+            "precision": 1.0,
             "recall": 1.0,
-            "brier": 0.05795621871948242,
-            "mean_predicted_risk": 0.6982894539833069,
-            "observed_risk": 0.7058823529411765,
+            "brier": 0.039766404777765274,
+            "mean_predicted_risk": 0.6544607281684875,
+            "observed_risk": 0.7272727272727273,
             "roc_auc": 1.0
           },
           "CS401": {
-            "n": 11,
-            "positive_count": 9,
-            "precision": 1.0,
+            "n": 14,
+            "positive_count": 5,
+            "precision": 0.7142857142857143,
             "recall": 1.0,
-            "brier": 0.05676945298910141,
-            "mean_predicted_risk": 0.6903404593467712,
-            "observed_risk": 0.8181818181818182,
-            "roc_auc": 1.0
+            "brier": 0.14016854763031006,
+            "mean_predicted_risk": 0.5338679552078247,
+            "observed_risk": 0.35714285714285715,
+            "roc_auc": 0.9333333333333333
           }
         }
       },
       "outcomes": {
         "Distinction": {
-          "n": 1,
+          "n": 3,
           "flagged_count": 0,
           "flagged_rate": 0.0
         },
         "Fail": {
           "n": 15,
-          "flagged_count": 15,
-          "flagged_rate": 1.0
+          "flagged_count": 14,
+          "flagged_rate": 0.9333333333333333
         },
         "Pass": {
-          "n": 15,
-          "flagged_count": 4,
-          "flagged_rate": 0.26666666666666666
+          "n": 16,
+          "flagged_count": 2,
+          "flagged_rate": 0.125
         },
         "Withdrawn": {
-          "n": 14,
-          "flagged_count": 14,
+          "n": 11,
+          "flagged_count": 11,
           "flagged_rate": 1.0
         }
       }

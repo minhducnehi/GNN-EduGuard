@@ -1,0 +1,139 @@
+@inject GNN_EduGuard.Services.WeeklyAttendanceStore Register
+@model List<GNN_EduGuard.Models.Student>
+@{
+    ViewData["Title"] = "Tải Excel điểm danh theo buổi";
+    var classes = ViewBag.AttendanceClasses as string[] ?? Array.Empty<string>();
+    var currentClass = ViewBag.CurrentClass as string;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">
+            <i class="ph-duotone ph-calendar-check text-primary me-2"></i>Tải Excel điểm danh theo buổi
+        </h3>
+        <p class="text-muted mb-0">Nhập điểm danh từng buổi (1–9 buổi, mỗi buổi 5 tiết) và tự động tính lại dự báo nguy cơ GNN.</p>
+    </div>
+    <a asp-action="ExportExcel" class="btn btn-outline-primary">
+        <i class="ph-duotone ph-microsoft-excel-logo me-1"></i> Xuất Báo cáo Tổng hợp (.xlsx)
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card p-4 h-100">
+            <h5 class="fw-bold mb-2">
+                <i class="ph-duotone ph-upload-simple text-primary me-2"></i>Nhập điểm danh buổi học
+            </h5>
+            <p class="text-muted small mb-3">
+                Trang tính đầu tiên cần có cột <strong>Mã sinh viên</strong> hoặc <strong>MSSV</strong>:
+                nếu chỉ liệt kê người đi học, mỗi mã trong file được tính có mặt; nếu nhập cả lớp, thêm cột <strong>Trạng thái</strong> ghi <em>Có mặt</em> hoặc <em>Vắng</em>.
+            </p>
+
+            <form asp-action="ImportAttendance" method="post" enctype="multipart/form-data" class="d-flex flex-column gap-3">
+                @Html.AntiForgeryToken()
+                <div class="row g-2">
+                    <div class="col-sm-7">
+                        <label class="form-label fw-semibold small">Lớp học phần</label>
+                        <select name="className" class="form-select" required>
+                            @foreach (var name in classes)
+                            {
+                                <option value="@name" selected="@(string.Equals(currentClass, name, StringComparison.OrdinalIgnoreCase))">@name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-sm-5">
+                        <label class="form-label fw-semibold small">Buổi học (1–9)</label>
+                        <select name="sessionNumber" class="form-select" required>
+                            @for (int s = 1; s <= 9; s++)
+                            {
+                                <option value="@s">Buổi @s</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="form-label fw-semibold small">Tệp Excel điểm danh (.xlsx, tối đa 5 MB)</label>
+                    <input class="form-control" name="workbook" type="file" accept=".xlsx" required />
+                </div>
+
+                <div class="p-3 rounded-3 bg-light border small text-secondary">
+                    <div class="fw-semibold text-dark mb-1">
+                        <i class="ph-duotone ph-shield-warning text-danger me-1"></i>Quy tắc chuyên cần 9 buổi (45 tiết):
+                    </div>
+                    <ul class="mb-0 ps-3">
+                        <li><strong>Có mặt:</strong> Tính đủ <strong>1.0 buổi</strong> · <strong>Đi muộn:</strong> Trừ <strong>0.5 buổi</strong> · <strong>Vắng (có/không phép):</strong> <strong>0 buổi</strong>.</li>
+                        <li>Đạt dự thi (≥ 80%): Cần đạt tối thiểu <strong>7.2/9 buổi</strong> (mất từ <strong>2.0 buổi</strong> trở lên sẽ bị cảnh báo cấm thi ngay trong tuần).</li>
+                    </ul>
+                </div>
+
+                <button type="submit" class="btn btn-primary py-2 fw-semibold">
+                    <i class="ph-duotone ph-calendar-check me-1"></i> Ghi điểm danh &amp; Đánh giá lại GNN
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card p-4 h-100">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h5 class="fw-bold mb-0">
+                    <i class="ph-duotone ph-users-three text-primary me-2"></i>Tình hình chuyên cần hiện tại
+                </h5>
+                <form method="get" asp-action="Attendance" class="d-flex gap-2">
+                    <select name="classFilter" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">-- Tất cả lớp --</option>
+                        @foreach (var cls in classes)
+                        {
+                            <option value="@cls" selected="@(string.Equals(currentClass, cls, StringComparison.OrdinalIgnoreCase))">@cls</option>
+                        }
+                    </select>
+                </form>
+            </div>
+
+            <div class="table-responsive" style="max-height: 440px; overflow-y: auto;">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Mã SV</th>
+                            <th>Họ và tên</th>
+                            <th>Lớp</th>
+                            <th>Tổng hợp điểm danh</th>
+                            <th class="text-end">Hồ sơ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var sv in Model)
+                        {
+                            var weekly = Register.Read(sv.Id);
+                            var attText = weekly.Held > 0
+                                ? weekly.Summary
+                                : $"{GNN_EduGuard.Services.AttendanceProgress.FormatNum(sv.AttendedSessions)}/{sv.TotalSessions} buổi";
+                            <tr>
+                                <td class="fw-semibold">@sv.StudentCode</td>
+                                <td>@sv.FullName</td>
+                                <td><span class="badge eg-badge-moderate">@sv.ClassName</span></td>
+                                <td>
+                                    <div class="small fw-semibold">@attText</div>
+                                    @if (!string.IsNullOrWhiteSpace(weekly.Warnings))
+                                    {
+                                        <small class="text-danger"><i class="ph-fill ph-warning me-1"></i>@weekly.Warnings</small>
+                                    }
+                                    else if (sv.IsExamBanRisk)
+                                    {
+                                        <small class="text-danger"><i class="ph-fill ph-warning me-1"></i>Dưới ngưỡng 80% dự thi</small>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <a asp-action="Details" asp-route-id="@sv.Id" class="btn btn-sm btn-outline-primary">
+                                        <i class="ph-duotone ph-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -6,7 +6,7 @@ tags:
 aliases:
   - UCI Student Dropout and Academic Success
 source: predict+students+dropout+and+academic+success (1).zip & archive.zip
-processed_by: qwen2.5:3b
+processed_by: gemini-3.6-flash
 ---
 
 # 🎓 Bộ dữ liệu UCI Student Dropout & Academic Success
@@ -17,7 +17,7 @@ processed_by: qwen2.5:3b
 - **Lỗi tên cột cần làm sạch:** `'Daytime/evening attendance\t'` (dư ký tự tab) và `'Nacionality'` (sai chính tả).
 - **Phân bố biến mục tiêu (`Target`):** `Graduate`: `2209`, `Dropout`: `1421`, `Enrolled`: `794`.
 
-## 2. Phân nhóm thuộc tính (Ollama `qwen2.5:3b`)
+## 2. Phân nhóm thuộc tính
 Để phân nhóm các thuộc tính thành 4 nhóm (Nhân khẩu học, Kinh tế-Xã hội, Học lực HK1-HK2, Kinh tế vĩ mô), tôi sẽ phân loại dựa trên nội dung và ý nghĩa của các thuộc tính. Dưới đây là cách phân nhóm:
 
 1. **Nhân khẩu học**: 

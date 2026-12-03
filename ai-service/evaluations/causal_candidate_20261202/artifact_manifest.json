@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "causal_pipeline_version": 2,
+  "runtime_approved": false,
+  "model_validation_status": "research_only_missing_school_validation",
+  "files": {
+    "data/processed/benchmark_summary.json": "72113f80ec5fb4cb6d0072636af76748dc8b744a5b45967eafd39374d3f28a6a",
+    "data/processed/calibration_metrics.json": "457b4f3a113e81cdf9943d2a75c8b6f8a8e09efe030da59cdd3c450229d1d4e4",
+    "data/processed/early_warning_metrics.json": "e49a2312e78f70975673e9e0252d30f1482604e7ab3f4f0332cb849b8b599c21",
+    "data/processed/feature_scaling.json": "30ccb412f951070339ac1d702d7701667edcafae72272c308ad3dc1c19ff3279",
+    "data/processed/graph.pt": "045252d518413c7cf25a909be5e1814a2f213f577a3a32caea521c8c846d5b47",
+    "data/processed/student_features.csv": "9ac78d2baba85ed171bd691288b504b192b6c23b9ccc2f1c757928472d1c2cd9",
+    "data/processed/weekly_sequences.pt": "4e63e8aedf599c0d7b916464e1d15895a37c2a1ff2b383f8461409a699fda208",
+    "data/raw/assessments.csv": "f6866222b1354ad1ed4aec5544e5e7fcbc3a4e9fa7cccf4974b69889b61c471b",
+    "data/raw/courses.csv": "01c0b6c856283898c888b5f37e5499b923ed8c2ee97b9cc1318a0d21c91fc0da",
+    "data/raw/provenance.json": "6fdabb13509baa7eee4bde11fb5ae15f3975faf01cfca5946a4c6b863652f1ed",
+    "data/raw/studentAssessment.csv": "518be4f2f996e6ff631942d4133aee6da8151d9b44dde346862f58b5373db35e",
+    "data/raw/studentAttendance.csv": "d145697ed6e2ebb98dcfbb983a74712aaa221c37956d61e8229f97bebada2cb5",
+    "data/raw/studentInfo.csv": "6f4052fb6b146a93ea76b5ecb3b71ef603f53333d109cd1074b5a62a5f8e364e",
+    "data/raw/studentRegistration.csv": "397fffe7d2cdf1ce48cfc45869bb7d167cfda45bde0c304dbce8e69062795e4e",
+    "data/raw/studentVle.csv": "ff696e4e52d907a5def64b8becaec962742e337986a56d99b9dc33d63f3aa6dc",
+    "data/raw/vle.csv": "552262724ef69fc5cf113e3abbb5f8bb93b916d4f37ee7b716f393953f3baead",
+    "models/best_hgt_model.pt": "c9eba104607f5a5583bf4f8534ab1a99209733cf0a0a0b6a1717cd86accb7e79",
+    "models/best_temporal_hgt.pt": "39631f065a4cd9ac87d80519a2c2172db0a2d37741b4b956d4860fc8ff4b2c40"
+  },
+  "feature_contract": {
+    "student_dim": 10,
+    "sequence_dim": 10,
+    "actual_prior_gpa_available": false,
+    "actual_attendance_available": false
+  },
+  "reason": "OULAD lacks actual prior GPA, classroom attendance and grade publication timestamps. Held-out course evaluation does not establish school deployment validity."
+}

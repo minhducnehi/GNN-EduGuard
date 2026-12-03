@@ -7,29 +7,30 @@ aliases:
   - Quy chế Cảnh báo Học vụ
 ---
 
-# QUY CHẾ CẢNH BÁO HỌC VỤ, ĐIỂM DANH CHUYÊN CẦN (9 BUỔI/KỲ) & ĐIỀU KIỆN DỰ THI
+# CẤU HÌNH MINH HỌA CẢNH BÁO HỌC TẬP CỦA GNN-EDUGUARD
 
-> Tài liệu chuẩn thuộc [[README|Cơ sở Tri thức GNN-EduGuard]], liên kết trực tiếp với [[quy-che/quy_dinh_diem_danh_9_buoi|Quy định Điểm danh Chuyên cần 9 Buổi/Học kỳ]] và [[huong-dan-can-thiep/kich_ban_tu_van_sinh_vien_nguy_co|Kịch bản Tư vấn Sinh viên Nguy cơ Cao]].
+> Trạng thái: DEMO của dự án, chưa được trường/giảng viên phê duyệt. Không có số quyết định hoặc ngày hiệu lực. AI không có thẩm quyền quyết định cấm thi, cảnh báo học vụ chính thức hay buộc thôi học. Cần văn bản của trường và xác nhận từ người có thẩm quyền.
 
-## 1. Tiêu chí Cảnh báo Học vụ (Academic Warning)
-Sinh viên bị cảnh báo học vụ cấp độ 1 khi thuộc một trong các trường hợp sau:
-- Điểm trung bình chung học kỳ (GPA) đạt dưới **1.00** đối với học kỳ đầu tiên của khóa học, hoặc dưới **1.20** đối với các học kỳ tiếp theo.
-- Tổng số tín chỉ nợ đọng vượt quá **16 tín chỉ**.
-- Tỷ lệ vắng mặt trên lớp hoặc không tham gia làm bài tập trên hệ thống trực tuyến (LMS/VLE) vượt quá **20%** thời lượng học phần (xem chi tiết tại [[quy-che/quy_dinh_diem_danh_9_buoi|Quy định Điểm danh Chuyên cần 9 Buổi/Học kỳ]]).
+## 1. Ba mức điểm cảnh báo trong ứng dụng
+Điểm cảnh báo dưới 40% được hiển thị “An toàn”; từ 40% đến dưới 70% là “Nguy cơ vừa”; từ 70% là “Nguy cơ cao”. Đây là mức của **điểm mô hình/điểm tổng hợp** trong phần mềm, không phải kết quả học tập chắc chắn. Người có một buổi vắng không nhất thiết thuộc mức vừa; phải xem điểm đang có và dữ liệu nền.
 
-## 2. Quy định Điểm danh Chuyên cần (9 Buổi/Học kỳ) & Điều kiện Dự thi
-- Mỗi học phần tiêu chuẩn (như [[mon-hoc/cau_truc_mon_hoc_va_concept|Cấu trúc Dữ liệu & Giải thuật CS201]]) được tổ chức **9 buổi học tập trung trên lớp** trong một học kỳ.
-- **Ngưỡng chuyên cần tối thiểu (80%):** Sinh viên bắt buộc phải có mặt tối thiểu **8/9 buổi học** ($\ge 80\%$ thời lượng).
-- **Cảnh báo sớm chuyên cần:** Sinh viên vắng **1/9 buổi** (chuyên cần 89%) thuộc diện sát ngưỡng; Cố vấn Học tập cần nhắc nhở sinh viên không được phép vắng thêm.
-- **Nguy cơ cấm thi (Exam Ban Risk):** Sinh viên vắng từ **2/9 buổi trở lên** (tỷ lệ vắng $\ge 22.2\% > 20\%$ quy định, chuyên cần còn $\le 78\%$) sẽ rơi vào diện **bị cấm thi kết thúc học phần** và kích hoạt cảnh báo đỏ từ [[gnn-ai/mo_hinh_gnn_eduguard|Mô hình Heterogeneous GNN]].
+Điểm cảnh báo là tín hiệu để ưu tiên hỗ trợ. Không diễn giải điểm 70% thành chắc chắn nghỉ học hoặc trượt môn. Không coi “An toàn” là bảo đảm đỗ. Dữ liệu thiếu, sai hoặc vừa được điều chỉnh cần được kiểm tra trước khi gửi cảnh báo.
 
-## 3. Tiêu chí Cảnh báo Học vụ Cấp độ 2 (Nguy cơ buộc thôi học)
-- Bị cảnh báo học vụ cấp độ 1 liên tiếp trong **2 học kỳ chính**.
-- Điểm rèn luyện đạt mức Kém trong 2 học kỳ liên tục.
+## 2. Chuyên cần trong học phần minh họa
+Học phần mẫu có 9 buổi × 5 tiết = 45 tiết. Ngưỡng cấu hình là 80% = 36/45 tiết. Nếu chỉ tính nguyên buổi thì cần ít nhất 8/9; nếu dùng điểm quy đổi thì 7,5/9 = 83,33% cũng đạt. Xem [[quy-che/quy_dinh_diem_danh_9_buoi|Cách tính chuyên cần minh họa]].
 
-## 4. Điều kiện Xét Cho Thôi Học (Drop-out)
-- Bị cảnh báo học vụ 3 lần liên tiếp.
-- Vượt quá thời gian đào tạo tối đa theo quy định của chương trình đào tạo tín chỉ (thông thường là 6 năm đối với hệ cử nhân 4 năm).
+Vắng 2/9 buổi nguyên còn 7/9 = 77,78%, dưới ngưỡng minh họa; vắng 3/9 còn 66,67%, cũng dưới ngưỡng. Cả hai trường hợp đều cần đối chiếu quy chế chính thức, không có hai “mốc pháp lý” khác nhau do AI tự đặt. Điểm chuyên cần đạt 80% cũng chưa đủ để kết luận đã thỏa mọi điều kiện dự thi.
+
+## 3. Những thông tin chưa có căn cứ chính thức
+Kho này chưa có quy chế được trường phê duyệt về GPA tối thiểu, số tín chỉ nợ, học bổng, phúc khảo, học phí, bảo lưu, thời hạn đào tạo hoặc buộc thôi học. Không tự đưa ra con số hay trích dẫn văn bản không có trong nguồn. Cần hỏi tên trường, chương trình, năm áp dụng và văn bản còn hiệu lực, hoặc liên hệ phòng đào tạo.
+
+## 4. Phản hồi có ích khi dữ liệu chưa đủ
+Nêu rõ điều đã biết, điều chưa biết, phép tính có thể kiểm tra và bước liên hệ tiếp theo. Ví dụ: “Bạn đang có 7/9 buổi, tương đương 77,78%, dưới ngưỡng cấu hình 80%. Tôi chưa có quy chế chính thức của học phần để kết luận quyền dự thi; hãy kiểm tra cùng giảng viên/phòng đào tạo.”
+
+## 5. Phạm vi dữ liệu trong câu trả lời
+Danh sách TOP hồ sơ ưu tiên không phải toàn bộ lớp. Nếu tổng hợp nói lớp100người có20nguy cơ cao nhưng chỉ cung cấp2hồ sơ, phải nêu tổng20và danh sách2; không kết luận cảlớp chỉ có2. Hai hồ sơ ưu tiên đủ bài không chứng minh98người còn lại đủ bài. Nếu thiếu thống kê đầy đủ, nói rõ giới hạn.
+
+Chỉ sử dụng hồ sơ mà người xem được phép truy cập. Không đoán điểm, danh tính hoặc nguy cơ của người khác. Dữ liệu mâu thuẫn như hoàn thành7/6bài cần được xác minh trước tư vấn; dữ liệu chưa có điểm không được thay bằng kết luận đã nhận0điểm.
 
 <!-- VECTOR_LINKS_START -->
 ---

@@ -1,47 +1,101 @@
 {
+  "Week_1": {
+    "week": 1,
+    "label": "Tuần 1",
+    "recall_risk": 0.8391,
+    "precision_risk": 0.919,
+    "f1_macro": 0.8799,
+    "f1_risk": 0.8773,
+    "auc_roc": 0.9326
+  },
   "Week_2": {
     "week": 2,
-    "label": "Tuần 2 (Rất sớm)",
-    "recall_risk": 0.7241,
-    "precision_risk": 0.84,
-    "f1_macro": 0.7222,
-    "f1_risk": 0.7778,
-    "auc_roc": 0.8125
+    "label": "Tuần 2",
+    "recall_risk": 0.8609,
+    "precision_risk": 0.9296,
+    "f1_macro": 0.8955,
+    "f1_risk": 0.8939,
+    "auc_roc": 0.9497
+  },
+  "Week_3": {
+    "week": 3,
+    "label": "Tuần 3",
+    "recall_risk": 0.8696,
+    "precision_risk": 0.9346,
+    "f1_macro": 0.9022,
+    "f1_risk": 0.9009,
+    "auc_roc": 0.9576
   },
   "Week_4": {
     "week": 4,
-    "label": "Tuần 4 (Sớm)",
-    "recall_risk": 0.8621,
-    "precision_risk": 0.8621,
-    "f1_macro": 0.806,
-    "f1_risk": 0.8621,
-    "auc_roc": 0.8858
+    "label": "Tuần 4",
+    "recall_risk": 0.8696,
+    "precision_risk": 0.9302,
+    "f1_macro": 0.9,
+    "f1_risk": 0.8989,
+    "auc_roc": 0.9629
+  },
+  "Week_5": {
+    "week": 5,
+    "label": "Tuần 5",
+    "recall_risk": 0.8783,
+    "precision_risk": 0.9439,
+    "f1_macro": 0.9111,
+    "f1_risk": 0.9099,
+    "auc_roc": 0.9627
+  },
+  "Week_6": {
+    "week": 6,
+    "label": "Tuần 6",
+    "recall_risk": 0.8783,
+    "precision_risk": 0.9484,
+    "f1_macro": 0.9133,
+    "f1_risk": 0.912,
+    "auc_roc": 0.9612
+  },
+  "Week_7": {
+    "week": 7,
+    "label": "Tuần 7",
+    "recall_risk": 0.9043,
+    "precision_risk": 0.9327,
+    "f1_macro": 0.9178,
+    "f1_risk": 0.9183,
+    "auc_roc": 0.9673
   },
   "Week_8": {
     "week": 8,
-    "label": "Tuần 8 (Giữa kỳ)",
-    "recall_risk": 0.8621,
-    "precision_risk": 0.9259,
-    "f1_macro": 0.8582,
-    "f1_risk": 0.8929,
-    "auc_roc": 0.9569
+    "label": "Tuần 8",
+    "recall_risk": 0.8826,
+    "precision_risk": 0.9398,
+    "f1_macro": 0.9111,
+    "f1_risk": 0.9103,
+    "auc_roc": 0.9673
+  },
+  "Week_9": {
+    "week": 9,
+    "label": "Tuần 9",
+    "recall_risk": 0.8913,
+    "precision_risk": 0.9276,
+    "f1_macro": 0.9089,
+    "f1_risk": 0.9091,
+    "auc_roc": 0.9668
   },
   "Week_12": {
     "week": 12,
-    "label": "Tuần 12 (Cuối kỳ)",
-    "recall_risk": 0.8966,
-    "precision_risk": 0.9286,
-    "f1_macro": 0.8804,
-    "f1_risk": 0.9123,
-    "auc_roc": 0.9634
+    "label": "Tuần 12",
+    "recall_risk": 0.9304,
+    "precision_risk": 0.8917,
+    "f1_macro": 0.9065,
+    "f1_risk": 0.9106,
+    "auc_roc": 0.9694
   },
   "Week_16": {
     "week": 16,
-    "label": "Tuần 16 (Toàn kỳ)",
-    "recall_risk": 1.0,
-    "precision_risk": 0.8788,
-    "f1_macro": 0.8963,
-    "f1_risk": 0.9355,
-    "auc_roc": 0.9892
+    "label": "Tuần 16",
+    "recall_risk": 0.9087,
+    "precision_risk": 0.9587,
+    "f1_macro": 0.9333,
+    "f1_risk": 0.933,
+    "auc_roc": 0.9856
   }
 }

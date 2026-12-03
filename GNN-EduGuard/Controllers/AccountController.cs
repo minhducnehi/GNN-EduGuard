@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using GNN_EduGuard.Services;
+using GNN_EduGuard.Security;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -9,6 +10,44 @@ namespace GNN_EduGuard.Controllers
 {
     public class AccountController : Controller
     {
+        [Authorize(Roles = "Admin"), HttpGet]
+        public IActionResult Credentials() => View();
+
+        [Authorize(Roles = "Admin"), HttpPost, ValidateAntiForgeryToken]
+        public IActionResult Credentials(string username, string password)
+        {
+            if (string.IsNullOrWhiteSpace(username) || username.Length > 80)
+                ModelState.AddModelError("", "Tên tài khoản không hợp lệ.");
+            else
+            {
+                try
+                {
+                    UserAccountStore.SetPassword(username, password);
+                    TempData["SuccessMessage"] = "Đã cập nhật mật khẩu. Các phiên đăng nhập cũ của tài khoản này sẽ hết hiệu lực.";
+                    return RedirectToAction(nameof(Credentials));
+                }
+                catch (InvalidDataException ex) { ModelState.AddModelError("", ex.Message); }
+            }
+            return View();
+        }
+
+        [AllowAnonymous, HttpGet]
+        public IActionResult WarningReply() => View();
+
+        [AllowAnonymous, HttpPost, ValidateAntiForgeryToken]
+        public IActionResult WarningReply(string code, string commitment, [FromServices] InterventionStore store)
+        {
+            if (string.IsNullOrWhiteSpace(code) || code.Trim().Length != 32 ||
+                string.IsNullOrWhiteSpace(commitment) || commitment.Length > 2000 ||
+                !store.RespondByCode(code, commitment))
+            {
+                ModelState.AddModelError("", "Kiểm tra mã trong email mới nhất và nhập cam kết tối đa 2.000 ký tự. Mã chỉ dùng được một lần trước khi hệ thống đánh giá lại.");
+                return View();
+            }
+            TempData["WarningReplyReceived"] = true;
+            return RedirectToAction(nameof(WarningReply));
+        }
+
         [AllowAnonymous]
         [HttpGet]
         public IActionResult Login(string? returnUrl = null)
@@ -45,6 +84,7 @@ namespace GNN_EduGuard.Controllers
                 new(ClaimTypes.Email, account.Email),
                 new(ClaimTypes.Role, account.Role),
                 new("Username", account.Username),
+                new("CredentialVersion", UserAccountStore.CredentialVersion(account.Username)),
                 new("StudentId", account.StudentId.ToString()),
                 new("AssignedClasses", string.Join(",", account.AssignedClasses))
             };
@@ -81,6 +121,8 @@ namespace GNN_EduGuard.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
+            HttpContext.RequestServices.GetRequiredService<WaitingRoomService>()
+                .Release(Request.Cookies[WaitingRoomMiddleware.CookieName]);
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             TempData["SuccessMessage"] = "Bạn đã đăng xuất khỏi hệ thống GNN-EduGuard.";
             return RedirectToAction(nameof(Login));

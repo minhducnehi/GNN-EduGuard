@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="eg-shield-bg" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E3A8A" />
+      <stop offset="52%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#0D9488" />
+    </linearGradient>
+    <linearGradient id="eg-shield-rim" x1="12" y1="6" x2="52" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#99F6E4" stop-opacity="0.2" />
+    </linearGradient>
+    <linearGradient id="eg-cap-grad" x1="18" y1="12" x2="46" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#E0F2FE" />
+    </linearGradient>
+  </defs>
+  <path d="M32 4L52.2 11.4C54.5 12.25 56 14.45 56 16.9V30.5C56 44.4 45.8 55.2 33.4 59.55C32.5 59.87 31.5 59.87 30.6 59.55C18.2 55.2 8 44.4 8 30.5V16.9C8 14.45 9.5 12.25 11.8 11.4L32 4Z" fill="url(#eg-shield-bg)" />
+  <path d="M32 5.6L51.5 12.75C53.3 13.4 54.5 15.1 54.5 17V30.5C54.5 43.6 44.9 53.85 32.9 58.1C32.3 58.3 31.7 58.3 31.1 58.1C19.1 53.85 9.5 43.6 9.5 30.5V17C9.5 15.1 10.7 13.4 12.5 12.75L32 5.6Z" stroke="url(#eg-shield-rim)" stroke-width="1.4" />
+  <path d="M32 12.5L46 18.2L32 23.9L18 18.2L32 12.5Z" fill="url(#eg-cap-grad)" />
+  <path d="M24.5 21.3V24.6C24.5 26.5 27.9 28 32 28C36.1 28 39.5 26.5 39.5 24.6V21.3L32 24.4L24.5 21.3Z" fill="#BAE6FD" fill-opacity="0.88" />
+  <path d="M44.2 19V25.2" stroke="#FDE047" stroke-width="1.8" stroke-linecap="round" />
+  <circle cx="44.2" cy="26.2" r="1.8" fill="#FBBF24" />
+  <path d="M20.5 34.5L32 48.5L43.5 34.5" stroke="#99F6E4" stroke-opacity="0.55" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M20.5 34.5L32 36.5M43.5 34.5L32 36.5M32 48.5L32 36.5" stroke="#FFFFFF" stroke-opacity="0.92" stroke-width="2.2" stroke-linecap="round" />
+  <circle cx="20.5" cy="34.5" r="3.6" fill="#FFFFFF" />
+  <circle cx="43.5" cy="34.5" r="3.6" fill="#FFFFFF" />
+  <circle cx="32" cy="48.5" r="3.6" fill="#FFFFFF" />
+  <circle cx="32" cy="36.5" r="6.6" fill="#FBBF24" fill-opacity="0.28" />
+  <circle cx="32" cy="36.5" r="4.3" fill="#FDE047" stroke="#FFFFFF" stroke-width="1.6" />
+</svg>

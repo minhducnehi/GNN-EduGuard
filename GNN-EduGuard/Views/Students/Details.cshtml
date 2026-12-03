@@ -1,15 +1,32 @@
+﻿@inject GNN_EduGuard.Services.AssignmentGradeStore Grades
+@inject GNN_EduGuard.Services.WeeklyAttendanceStore Register
 @model GNN_EduGuard.Models.RiskPredictionDetail
 @{
     var sv = Model.Student;
+    var marks = Grades.Read(sv.Id);
+    var exactAvg = Grades.ExactAverage(sv.Id);
+    var averageGrade = marks.Count == 0 ? sv.AssignmentGrade : (int)Math.Round(marks.Average(m => m.Score), MidpointRounding.AwayFromZero);
+    var progress = Register.Read(sv.Id);
     var isStudentView = User.IsInRole("Student");
+    ViewData["AdvisorStudentId"] = sv.Id;
+    ViewData["AdvisorContext"] = isStudentView ? null : $"Hồ sơ {sv.FullName}. {progress.Summary}. {progress.Warnings}. GPA TB {sv.GpaBefore:F2}/4 (kỳ gần nhất {sv.LatestSemesterGpa:F2}/4). Nguy cơ {sv.RiskProbability:P0}. Yếu tố được ghi nhận: {sv.TopRiskFactor}.";
     var attPercent = (int)(sv.AttendanceRate * 100);
     ViewData["Title"] = $"Hồ sơ học tập - {sv.FullName}";
-    var trajWeeks = Model.EarlyWarningTrajectory.Any()
-        ? string.Join(",", Model.EarlyWarningTrajectory.Select(t => $"'Tuần {t.Week}'"))
-        : "'Tuần 2','Tuần 4','Tuần 8','Tuần 12','Tuần 16'";
-    var trajScores = Model.EarlyWarningTrajectory.Any()
-        ? string.Join(",", Model.EarlyWarningTrajectory.Select(t => Math.Round(t.RiskScore * 100, 1).ToString(System.Globalization.CultureInfo.InvariantCulture)))
-        : "45,52,60,68,74";
+    var rawTrajectory = Model.EarlyWarningTrajectory
+        .Where(t => t.Week >= 1 && t.Week <= 9)
+        .OrderBy(t => t.Week)
+        .ToList();
+    var hasTrajectoryData = rawTrajectory.Count > 0;
+    var weeklyPoints = rawTrajectory.Select(t => new { week = t.Week, percent = Math.Round(Math.Clamp(t.RiskScore * 100, 0, 100), 1) }).ToList();
+    var wiComp = Grades.ReadCompletion(sv.Id, sv.ClassName, sv.CompletedAssignments, sv.TotalAssignments);
+    var wiHeld = progress.Held > 0 ? progress.Held : sv.TotalSessions;
+    var wiPresent = progress.Held > 0 ? progress.Present : sv.AttendedSessions;
+    var wiRemaining = Math.Max(0, 9 - wiHeld);
+    var wiProjectedPresent = Math.Round(Math.Clamp(wiPresent + wiRemaining, 0, 9), 1);
+    var wiInitScore10 = Math.Round((double)(exactAvg ?? (decimal)sv.AssignmentScore10), 1);
+    var wiInitSubPct = wiComp.Total > 0 ? (int)Math.Round(100.0 * wiComp.Completed / wiComp.Total) : (int)Math.Round(sv.SubmissionRate * 100);
+    var wiInitLatePct = (int)Math.Round(sv.LateSubmissionRate * 100);
+    var curRiskPct = Math.Round(sv.RiskProbability * 100, 1);
 }
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
@@ -17,27 +34,27 @@
         @if (!isStudentView)
         {
             <a asp-action="Index" class="btn btn-outline-secondary btn-sm mb-2">
-                <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách
+                <i class="ph-bold ph-arrow-left me-1"></i> Quay lại danh sách
             </a>
         }
         <h3 class="fw-bold mb-0">
-            @(isStudentView ? "Lộ trình Học tập, Điểm danh & Gợi ý Ôn tập Cá nhân" : "Hồ sơ Điểm danh, Đồ thị GNN & Trợ lý AI Cố vấn (XAI + RAG)")
+            @(isStudentView ? "Hồ sơ học tập của tôi" : "Hồ sơ học tập")
         </h3>
     </div>
     <div class="d-flex flex-wrap gap-2">
+        @if (!isStudentView)
+        {
         <a href="mailto:@(sv.Email)?subject=H%E1%BB%97%20tr%E1%BB%A3%20chuy%C3%AAn%20c%E1%BA%A7n%20%26%20l%E1%BB%99%20tr%C3%ACnh%20h%E1%BB%8Dc%20t%E1%BA%ADp%20-%20@(sv.StudentCode)&body=Ch%C3%A0o%20em%20@(sv.FullName)%2C%0A%0ATh%E1%BA%A7y%2FC%C3%B4%20m%E1%BB%9Di%20em%20trao%20%C4%91%E1%BB%95i%20ng%E1%BA%AFn%2015%20ph%C3%BAt%20trong%20tu%E1%BA%A7n%20n%C3%A0y%20%C4%91%E1%BB%83%20h%E1%BB%97%20tr%E1%BB%A3%20em%20v%E1%BB%81%20ti%E1%BA%BFn%20%C4%91%E1%BB%99%20chuy%C3%AAn%20c%E1%BA%A7n%20v%C3%A0%20b%C3%A0i%20t%E1%BA%ADp%20m%C3%B4n%20h%E1%BB%8Dc%20nh%C3%A9!"
            class="btn btn-outline-primary">
-            <i class="bi bi-envelope-paper me-1"></i> Gửi Email Hỗ trợ
+            <i class="ph-duotone ph-envelope-simple me-1"></i> Gửi Email Hỗ trợ
         </a>
-        <button type="button" id="btnConsultAgent" onclick="runAgentConsultation(@sv.Id)" class="btn btn-outline-primary">
-            <i class="bi bi-robot me-1"></i> AI Agent Tư vấn (Obsidian RAG)
-        </button>
+        }
         @if (!isStudentView)
         {
             <form method="post" asp-action="ReEvaluate" asp-route-id="@sv.Id" class="d-inline">
                 @Html.AntiForgeryToken()
                 <button type="submit" class="btn btn-primary">
-                    <i class="bi bi-arrow-clockwise me-1"></i> Đánh giá lại bằng GNN
+                    <i class="ph-bold ph-arrows-clockwise me-1"></i> Cập nhật dự báo
                 </button>
             </form>
         }
@@ -50,107 +67,65 @@
         <div class="card p-3 mb-4">
             <div class="text-center py-3">
                 <div class="bg-primary-subtle text-primary rounded-circle d-inline-flex p-3 mb-3">
-                    <i class="bi bi-person-fill fs-1"></i>
+                    <i class="ph-duotone ph-student fs-1"></i>
                 </div>
                 <h4 class="fw-bold mb-1">@sv.FullName</h4>
                 <div class="badge bg-light text-dark border px-3 py-1 mb-2">@sv.StudentCode - @sv.ClassName</div>
-                <p class="text-muted small mb-0"><i class="bi bi-envelope me-1"></i>@sv.Email</p>
+                <p class="text-muted small mb-0"><i class="ph ph-envelope-simple me-1"></i>@sv.Email</p>
             </div>
 
             <hr class="my-2" />
 
             <div class="py-2">
-                <div class="d-flex justify-content-between align-items-center py-1 small">
-                    <span class="text-muted">Điểm danh (9 buổi/kỳ):</span>
-                    <span class="fw-bold @(sv.IsExamBanRisk ? "text-danger" : (sv.AbsentSessions == 1 ? "text-warning-emphasis" : "text-success"))">
-                        @sv.AttendedSessions/@sv.TotalSessions buổi (@attPercent%)
-                    </span>
+                <h5>Chuyên cần kỳ này</h5>
+                <p>@progress.Summary</p>
+                @if (progress.Held > 0)
+                {
+                    <p class="small">Đến buổi @progress.LatestWeek · @((progress.Present * 5).ToString("0.#"))/@(progress.Held * 5) tiết quy đổi · @((100.0 * progress.Present / progress.Held).ToString("0.#"))% chuyên cần</p>
+                }
+                @if (progress.Warnings.Length > 0)
+                { <p class="alert alert-warning"><strong>Cảnh báo chuyên cần</strong><br />@progress.Warnings<br />@sv.OutcomeRisks?.Summary</p> }
+                @if (progress.Weeks.Count > 0)
+                {
+                    <table class="table table-sm"><thead><tr><th>Buổi</th><th>Tổ chức</th><th>Điểm CC</th><th>Mất</th></tr></thead>
+                    <tbody>@foreach (var w in progress.Weeks) { <tr><td>@w.Week</td><td>@w.Held</td><td>@GNN_EduGuard.Services.AttendanceProgress.FormatNum(w.Present)@(w.LateCount > 0 ? " (Muộn)" : "")</td><td>@GNN_EduGuard.Services.AttendanceProgress.FormatNum(w.Held - w.Present)</td></tr> }</tbody></table>
+                }
+                @{ var completion = Grades.ReadCompletion(sv.Id, sv.ClassName, sv.CompletedAssignments, sv.TotalAssignments); }
+                <div class="d-flex justify-content-between py-1 small">
+                    <span class="text-muted">GPA TB tất cả các kỳ:</span>
+                    <span class="fw-semibold text-primary">@(sv.HasPreviousGpa ? $"{sv.GpaBefore:F2} / 4.0" : "Chưa có GPA")</span>
                 </div>
                 <div class="d-flex justify-content-between py-1 small">
-                    <span class="text-muted">Số buổi vắng trên lớp:</span>
-                    <span class="fw-semibold @(sv.IsExamBanRisk ? "text-danger" : "text-dark")">
-                        @sv.AbsentSessions buổi @(sv.IsExamBanRisk ? "(Vượt >20% cấm thi)" : "(Cho phép tối đa 1 buổi)")
-                    </span>
+                    <span class="text-muted">GPA học kỳ gần nhất:</span>
+                    <span class="fw-semibold @(sv.HasLatestSemesterGpa && sv.LatestSemesterGpa < 2.0 ? "text-danger" : "text-primary")">@(sv.HasLatestSemesterGpa ? $"{sv.LatestSemesterGpa:F2} / 4.0" : "—")</span>
                 </div>
                 <div class="d-flex justify-content-between py-1 small">
-                    <span class="text-muted">GPA tích lũy:</span>
-                    <span class="fw-semibold text-primary">@sv.GpaBefore.ToString("F2") / 4.0</span>
-                </div>
-                <div class="d-flex justify-content-between py-1 small">
-                    <span class="text-muted">Tổng clicks VLE:</span>
-                    <span class="fw-semibold">@sv.TotalVleClicks clicks</span>
+                    <span class="text-muted">Bài kiểm tra &amp; LMS đã làm:</span>
+                    <span class="fw-semibold @(completion.Completed < completion.Total ? "text-danger" : "text-success")">@completion.Completed / @completion.Total bài</span>
                 </div>
                 <div class="d-flex justify-content-between py-1 small">
                     <span class="text-muted">Tỷ lệ nộp bài trễ:</span>
-                    <span class="fw-semibold text-danger">@((int)(sv.LateSubmissionRate * 100))%</span>
+                    <span class="fw-semibold text-danger">@((int)Math.Round(sv.LateSubmissionRate * 100))%</span>
                 </div>
                 <div class="d-flex justify-content-between py-1 small">
-                    <span class="text-muted">Điểm TB Assignment:</span>
-                    <span class="fw-semibold">@sv.AssignmentAverageScore.ToString("F1") / 100</span>
+                    <span class="text-muted">Điểm TB Kiểm tra &amp; LMS:</span>
+                    <span class="fw-semibold">@(sv.HasAssignmentGrade ? $"{(exactAvg ?? averageGrade):0.##} / 10" : "Chưa có điểm")</span>
                 </div>
                 <div class="d-flex justify-content-between py-1 small">
                     <span class="text-muted">Lần cập nhật AI cuối:</span>
-                    <span class="fw-semibold">@sv.LastEvaluatedAt.ToString("HH:mm dd/MM/yyyy")</span>
+                    <span class="fw-semibold">@(sv.IsUnassessed ? "Chưa có dự báo GNN" : sv.LastEvaluatedAt.ToString("HH:mm dd/MM/yyyy"))</span>
                 </div>
             </div>
 
-            <!-- Interactive Class Attendance Updater for Lecturer / Advisor -->
-            @if (!isStudentView)
-            {
-                <hr class="my-2" />
-                <div class="bg-light p-3 rounded border">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="small fw-bold text-dark">
-                            <i class="bi bi-calendar2-check-fill text-primary me-1"></i>Cập nhật Điểm danh & Dự báo GNN
-                        </span>
-                        <span class="badge @(sv.IsExamBanRisk ? "bg-danger" : "bg-success")">
-                            @(sv.IsExamBanRisk ? "Nguy cơ cấm thi" : "Đủ ĐK dự thi")
-                        </span>
-                    </div>
 
-                    <form asp-controller="Students" asp-action="UpdateAttendance" method="post" class="mb-2">
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" name="studentId" value="@sv.Id" />
-                        <input type="hidden" name="totalSessions" value="@sv.TotalSessions" />
-                        <div class="input-group input-group-sm mb-2">
-                            <span class="input-group-text">Số buổi có mặt</span>
-                            <input type="number" name="attendedSessions" class="form-control fw-bold text-center" min="0" max="@sv.TotalSessions" value="@sv.AttendedSessions" />
-                            <span class="input-group-text">/ @sv.TotalSessions buổi</span>
-                            <button type="submit" class="btn btn-primary">
-                                <i class="bi bi-cpu me-1"></i> Dự báo lại
-                            </button>
-                        </div>
-                    </form>
-
-                    <div class="d-flex gap-2">
-                        <form asp-controller="Students" asp-action="UpdateAttendance" method="post" class="flex-grow-1">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="studentId" value="@sv.Id" />
-                            <input type="hidden" name="totalSessions" value="@sv.TotalSessions" />
-                            <input type="hidden" name="attendedSessions" value="@Math.Max(0, sv.AttendedSessions - 1)" />
-                            <button type="submit" class="btn btn-outline-danger btn-sm w-100" @(sv.AttendedSessions <= 0 ? "disabled" : "")>
-                                <i class="bi bi-person-dash me-1"></i> Ghi Vắng (+1 vắng)
-                            </button>
-                        </form>
-                        <form asp-controller="Students" asp-action="UpdateAttendance" method="post" class="flex-grow-1">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="studentId" value="@sv.Id" />
-                            <input type="hidden" name="totalSessions" value="@sv.TotalSessions" />
-                            <input type="hidden" name="attendedSessions" value="@Math.Min(sv.TotalSessions, sv.AttendedSessions + 1)" />
-                            <button type="submit" class="btn btn-outline-success btn-sm w-100" @(sv.AttendedSessions >= sv.TotalSessions ? "disabled" : "")>
-                                <i class="bi bi-person-check me-1"></i> Điểm danh Có mặt (+1)
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            }
         </div>
 
         <!-- Risk Prediction Gauge Card -->
         <div class="card p-3 mb-4 @(sv.RiskLevel == GNN_EduGuard.Models.RiskLevel.HighRisk ? "border-danger" : "border-primary")">
             <h6 class="fw-bold text-uppercase small text-muted mb-2">
-                @(isStudentView ? "Chỉ số Cần Hỗ trợ Học tập & Chuyên cần" : "Dự đoán Mô hình Fair HGT + Điểm danh + LSTM")
+                @(isStudentView ? "Dự báo từ dữ liệu mô hình" : "Nguy cơ học tập")
             </h6>
+            @if (!sv.IsUnassessed) {
             <div class="text-center py-2">
                 @{
                     string riskTextColor = sv.RiskLevel switch {
@@ -165,7 +140,7 @@
                             _ => "CHUYÊN CẦN & TIẾN ĐỘ HỌC TẬP TỐT"
                         })
                         : (sv.RiskLevel switch {
-                            GNN_EduGuard.Models.RiskLevel.HighRisk => "NGUY CƠ CAO (>= 70%)",
+                            GNN_EduGuard.Models.RiskLevel.HighRisk => sv.FollowUpLevel == RiskLevel.HighRisk ? "ƯU TIÊN THEO DÕI CAO" : "NGUY CƠ CAO (>= 70%)",
                             GNN_EduGuard.Models.RiskLevel.Moderate => "CẦN LƯU Ý (40% - 69%)",
                             _ => "AN TOÀN (< 40%)"
                         });
@@ -177,11 +152,13 @@
                     @riskBadgeText
                 </span>
             </div>
+            }
+            <p class="mt-3">@(sv.OutcomeRisks?.Description ?? "Chưa đủ số liệu để AI phân tích riêng nguy cơ nghỉ học và trượt môn.")</p>
             @if (Model.WeakConcepts.Any())
             {
                 <hr class="my-3" />
                 <div class="small fw-bold text-danger mb-2">
-                    <i class="bi bi-journal-bookmark-fill me-1"></i>Chủ đề kiến thức cần ưu tiên ôn tập (Concept Nodes):
+                    <i class="ph-duotone ph-bookmarks me-1"></i>Chủ đề kiến thức cần ưu tiên ôn tập:
                 </div>
                 <div class="d-flex flex-wrap gap-1">
                     @foreach (var concept in Model.WeakConcepts)
@@ -191,18 +168,27 @@
                 </div>
             }
             <div class="alert alert-light border small mt-3 mb-0">
-                <i class="bi bi-shield-check text-success me-1"></i>
-                <strong>Fairness AI:</strong> Mô hình đánh giá trên 7 đặc trưng chuyên cần, điểm số & hành vi tương tác (không sử dụng giới tính hay nhân khẩu học).
+                <i class="ph-duotone ph-shield-check text-success me-1"></i>
+                <strong>Yếu tố trong dữ liệu mô hình:</strong> @sv.TopRiskFactor
+                <partial name="_MetricGuide" />
             </div>
         </div>
 
         <!-- Recommended Interventions -->
         <div class="card p-3 border-info-subtle bg-light-subtle mb-4">
             <h6 class="fw-bold text-primary mb-2">
-                <i class="bi bi-check2-circle me-1"></i>Gợi ý Hành động Cụ thể (Actionable Checklist)
+                <i class="ph-duotone ph-seal-check me-1"></i>Việc nên làm tiếp theo
             </h6>
             <ul class="small mb-0 ps-3">
-                @foreach (var action in Model.RecommendedActions)
+                @if (isStudentView)
+                {
+                    if (progress.Warnings.Length > 0) { <li>Bạn hãy liên hệ giảng viên để hỏi cách bù các buổi đã vắng.</li> }
+                    @if (averageGrade < 6) { <li>Bạn hãy xem lại phần bị trừ điểm trong bài tập gần nhất.</li> }
+                    @if (sv.LateSubmissionRate > 0) { <li>Bạn hãy đặt lịch nhắc trước hạn nộp bài tiếp theo.</li> }
+                    @if (progress.Warnings.Length == 0 && averageGrade >= 6 && sv.LateSubmissionRate == 0)
+                    { <li>Bạn hãy duy trì chuyên cần và kiểm tra hạn nộp bài của tuần tới.</li> }
+                }
+                else foreach (var action in Model.RecommendedActions)
                 {
                     <li class="py-1">@action</li>
                 }
@@ -210,91 +196,266 @@
         </div>
     </div>
 
-    <!-- Right Column: Charts, Subgraph XAI, Feature Attributions, Local AI Agent & Intervention Log -->
+    <!-- Right Column: Charts, Subgraph XAI, Feature Attributions, Gemini AI Agent & Intervention Log -->
     <div class="col-lg-8">
         <!-- Row of 2 Charts: Radar & Early Warning Trajectory -->
+        @if (!sv.IsUnassessed) {
         <div class="row g-3 mb-4">
             <div class="col-md-6">
                 <div class="card p-3 h-100">
-                    <h6 class="fw-bold mb-2"><i class="bi bi-diagram-2 text-primary me-1"></i>Biểu đồ Radar Năng lực & Điểm danh</h6>
-                    <div style="height: 240px;" class="d-flex justify-content-center align-items-center">
-                        <canvas id="studentRadarChart"></canvas>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <div class="card p-3 h-100">
-                    <h6 class="fw-bold mb-2"><i class="bi bi-graph-up-arrow text-danger me-1"></i>Dự báo Sớm Theo Tuần (Causal LSTM + HGT)</h6>
-                    <div style="height: 240px;" class="d-flex justify-content-center align-items-center">
-                        <canvas id="earlyWarningChart"></canvas>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Local AI Agent Consultation Panel (Qwen 2.5 3B + Obsidian RAG) -->
-        <div class="card p-3 mb-4" style="border-color: rgba(0, 153, 255, 0.35);" id="agentPanelCard">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <h5 class="fw-bold text-primary mb-0">
-                    <i class="bi bi-robot me-2"></i>Cố vấn Học tập AI Local (Qwen 2.5 3B + Obsidian Vault RAG)
-                </h5>
-                <span class="badge eg-badge-normal px-2 py-1 rounded-pill">100% Local Privacy</span>
-            </div>
-            <p class="text-muted small mb-3">
-                Kết hợp kết quả <strong>Điểm danh trên lớp (@sv.AttendedSessions/@sv.TotalSessions buổi)</strong> + <strong>GNNExplainer</strong> và tra cứu ngữ nghĩa <strong>ChromaDB (Obsidian Knowledge Vault)</strong> để lập lộ trình hỗ trợ chuẩn quy chế đào tạo.
-            </p>
-
-            <div id="agentSourcesBox" class="mb-2 d-none">
-                <span class="small fw-semibold text-muted me-1">Tài liệu Obsidian đã trích xuất:</span>
-                <span id="agentSourcesBadges"></span>
-            </div>
-
-            <div id="agentOutputBox" class="p-3 bg-light rounded border small mb-3" style="white-space: pre-wrap; max-height: 360px; overflow-y: auto;">Nhấn nút "AI Agent Tư vấn (Obsidian RAG)" phía trên hoặc đặt câu hỏi bên dưới để Trợ lý AI phân tích tình trạng chuyên cần (@attPercent%) và lộ trình hỗ trợ cho @sv.FullName.</div>
-
-            <div class="input-group">
-                <input type="text" id="agentChatInput" class="form-control form-control-sm" placeholder="Hỏi thêm AI Agent về quy định cấm thi điểm danh (<80%), lộ trình học bù cho @sv.FullName..." />
-                <button class="btn btn-outline-success btn-sm" type="button" onclick="sendCustomAgentQuestion()">
-                    <i class="bi bi-send me-1"></i> Gửi câu hỏi
-                </button>
-            </div>
-        </div>
-
-        <!-- 2-Hop Subgraph Explanations + Attendance Regulation -->
-        @if (Model.SubgraphExplanations.Any())
-        {
-            <div class="card p-3 mb-4">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h5 class="fw-bold mb-0">
-                        <i class="bi bi-share-fill text-primary me-2"></i>Giải thích Đồ thị Con 2-Hop & Quy chế Điểm danh
-                    </h5>
-                    <span class="badge bg-primary-subtle text-primary border">Subgraph & Attendance XAI</span>
-                </div>
-                <div class="list-group list-group-flush">
-                    @foreach (var edge in Model.SubgraphExplanations)
+                    <h6 class="fw-bold mb-2"><i class="ph-duotone ph-sliders text-primary me-1"></i>Các chỉ số trên thang 100</h6>
+                    <p class="small text-muted">Thanh dài hơn biểu thị kết quả cao hơn trên cùng thang điểm.</p>
+                    @{
+                        var exactAvg100 = (double)(exactAvg ?? averageGrade) * 10.0;
+                        var indicators = new[] {
+                            ("Chuyên cần", progress.Held == 0 ? 0.0 : 100.0 * progress.Present / progress.Held, progress.Summary),
+                            ("Bài KT & LMS đã làm", completion.Total > 0 ? 100.0 * completion.Completed / completion.Total : 100.0, $"Đã hoàn thành {completion.Completed}/{completion.Total} bài"),
+                            ("GPA TB các kỳ", sv.GpaBefore * 25, $"{sv.GpaBefore:F2}/4.00"),
+                            ("GPA kỳ gần nhất", sv.LatestSemesterGpa * 25, $"{sv.LatestSemesterGpa:F2}/4.00"),
+                            ("Điểm KT & LMS", exactAvg100, $"{(exactAvg ?? averageGrade):0.##}/10 (vắng = 0đ)"),
+                            ("Mức an toàn", (1 - sv.RiskProbability) * 100, "100 trừ % nguy cơ")
+                        };
+                    }
+                    @foreach (var (label, value, detail) in indicators)
                     {
-                        <div class="list-group-item px-0 py-2">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <span class="badge bg-dark font-monospace me-2">@edge.AssignmentNode</span>
-                                    <i class="bi bi-arrow-right text-muted me-2"></i>
-                                    <span class="badge bg-warning-subtle text-dark border">@edge.ConceptNode</span>
-                                    <div class="small text-muted mt-1">@edge.Explanation</div>
-                                </div>
-                                <span class="badge bg-danger-subtle text-danger border">
-                                    ΔRisk: +@((edge.RiskContribution * 100).ToString("F1"))%
-                                </span>
-                            </div>
+                        if (label == "Chuyên cần" && progress.Held == 0) { continue; }
+                        var points = (int)Math.Round(Math.Clamp(value, 0, 100), MidpointRounding.AwayFromZero);
+                        <div class="mb-2"><div class="d-flex justify-content-between"><strong>@label</strong><span>@points/100</span></div>
+                            <div class="progress" style="height:7px"><div class="progress-bar" style="width:@(points)%"></div></div>
+                            <small class="text-muted">@detail</small>
                         </div>
                     }
                 </div>
             </div>
+            <div class="col-md-6">
+                <div class="card p-3 h-100">
+                    <h6 class="fw-bold mb-2"><i class="ph-duotone ph-chart-line-up text-danger me-1"></i>Biểu đồ miền nguy cơ theo tiến độ</h6>
+                    <p class="small text-muted mb-2">
+                        @(hasTrajectoryData
+                            ? "Diễn biến điểm cảnh báo từ các mốc đã ghi nhận, không phải dự đoán kết quả ở các tuần tương lai."
+                            : "Chưa có chuỗi điểm cảnh báo đã được kiểm chứng để hiển thị. Hãy tiếp tục cập nhật điểm danh và bài tập.")
+                    </p>
+                    @if (hasTrajectoryData)
+                    {
+                        <div style="height: 240px; position: relative;"><canvas id="earlyWarningChart"></canvas></div>
+                    }
+                    <div class="mt-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="sampleWeek" disabled="@(!hasTrajectoryData)">Xem một mốc ngẫu nhiên</button>
+                        <output class="small text-muted" id="weekReading" aria-live="polite"></output>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.EgoGraph != null && Model.EgoGraph.Nodes.Count > 0)
+        {
+            <section class="card p-3 mb-4 border-primary-subtle">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <div>
+                        <h5 class="fw-bold mb-1">
+                            <i class="ph-duotone ph-graph text-primary me-1"></i>Đồ thị Tương tác Học tập Cá nhân (Heterogeneous Ego-Graph)
+                        </h5>
+                        <p class="small text-muted mb-0">
+                            Mạng truyền thông điệp 2 bậc của GNN: <strong>Sinh viên</strong> &harr; <strong>Chuyên cần / GPA / Bài tập</strong> &harr; <strong>Khái niệm kiến thức@(isStudentView ? "" : " & Đồng môn")</strong>. Kéo thả nút, cuộn chuột để phóng to hoặc nhấp vào từng nút/cạnh để xem trọng số.
+                        </p>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-1">
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Bộ lọc đồ thị">
+                            <button type="button" class="btn btn-outline-primary active eg-graph-filter-btn" data-eg-filter="all">Tất cả (@Model.EgoGraph.Summary.TotalNodes nút)</button>
+                            <button type="button" class="btn btn-outline-danger eg-graph-filter-btn" data-eg-filter="risk">Tín hiệu rủi ro (@Model.EgoGraph.Summary.RiskEdges)</button>
+                            <button type="button" class="btn btn-outline-secondary eg-graph-filter-btn" data-eg-filter="attendance">Chuyên cần &amp; GPA</button>
+                            <button type="button" class="btn btn-outline-secondary eg-graph-filter-btn" data-eg-filter="academic">Bài tập &amp; Kiến thức</button>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-light border" id="resetEgoGraphBtn" title="Căn chỉnh lại vị trí đồ thị">
+                            <i class="ph-bold ph-arrows-out-cardinal"></i> Đặt lại
+                        </button>
+                    </div>
+                </div>
+
+                <div id="studentEgoGraphCanvas"
+                     class="rounded border bg-body-tertiary"
+                     style="height: 430px; position: relative; overflow: hidden;">
+                </div>
+
+                <div class="d-flex flex-wrap gap-3 small text-muted mt-2 mb-2">
+                    <span><span class="badge rounded-pill" style="background:#DC2626;">&nbsp;</span> Nguy cơ cao / Cấm thi / Vắng bài</span>
+                    <span><span class="badge rounded-pill" style="background:#D97706;">&nbsp;</span> Cần lưu ý (Đi muộn / Trễ hạn)</span>
+                    <span><span class="badge rounded-pill" style="background:#16A34A;">&nbsp;</span> Ổn định / Đúng hạn</span>
+                    <span><span class="badge rounded-pill" style="background:#4F46E5;">&nbsp;</span> Ngữ cảnh Lớp &amp; Khái niệm</span>
+                </div>
+
+                <div id="egoGraphInspector" class="p-2 px-3 rounded border bg-body-secondary bg-opacity-50">
+                </div>
+            </section>
         }
 
-        <!-- Explainability (XAI) Feature Attributions -->
+        <section class="card p-3 mb-4 border-success-subtle" id="whatIfSimulatorCard">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h5 class="fw-bold mb-1">
+                        <i class="ph-duotone ph-magic-wand text-success me-1"></i>Giả lập Lộ trình Cải thiện Học tập (What-If Counterfactual AI)
+                    </h5>
+                    <p class="small text-muted mb-0">
+                        Thử điều chỉnh chuyên cần các buổi còn lại và mục tiêu điểm bài tập để xem mô hình GNN dự báo mức giảm nguy cơ tức thời (không làm thay đổi dữ liệu gốc).
+                    </p>
+                </div>
+                <div class="d-flex flex-wrap gap-1">
+                    <button type="button" class="btn btn-sm btn-outline-success" id="wiPresetOptimal">
+                        <i class="ph-bold ph-trend-up me-1"></i>Đi đủ buổi tới &amp; TB 7.5đ
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="wiPresetFullRecovery">
+                        <i class="ph-bold ph-sparkle me-1"></i>Khắc phục tối đa
+                    </button>
+                    <button type="button" class="btn btn-sm btn-light border" id="wiPresetReset">
+                        Đặt lại
+                    </button>
+                </div>
+            </div>
+
+            <div class="row g-3 align-items-stretch">
+                <div class="col-md-5">
+                    <div class="p-3 rounded border bg-body-tertiary h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center small text-muted mb-1">
+                                <span>Nguy cơ hiện tại: <strong>@curRiskPct%</strong></span>
+                                <span id="wiDeltaBadge" class="badge bg-secondary-subtle text-secondary border">Giữ nguyên hiện trạng</span>
+                            </div>
+                            <div class="d-flex align-items-baseline gap-2 my-2">
+                                <span class="display-6 fw-bold mb-0" id="wiSimulatedPercent">@curRiskPct%</span>
+                                <span id="wiSimulatedLevelBadge" class="badge border @(sv.RiskLevel == RiskLevel.HighRisk ? "bg-danger-subtle text-danger border-danger-subtle" : (sv.RiskLevel == RiskLevel.Moderate ? "bg-warning-subtle text-warning-emphasis border-warning-subtle" : "bg-success-subtle text-success border-success-subtle"))">
+                                    @(sv.RiskLevel == RiskLevel.HighRisk ? "Nguy cơ cao" : (sv.RiskLevel == RiskLevel.Moderate ? "Nguy cơ vừa" : "An toàn"))
+                                </span>
+                            </div>
+                            <div class="progress mb-3" style="height: 9px;">
+                                <div id="wiSimulatedProgressBar"
+                                     class="progress-bar @(sv.RiskProbability >= 0.70 ? "bg-danger" : (sv.RiskProbability >= 0.40 ? "bg-warning" : "bg-success"))"
+                                     style="width: @Math.Clamp((int)Math.Round(curRiskPct), 2, 100)%;"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="small fw-semibold mb-1"><i class="ph-duotone ph-compass text-primary me-1"></i>Khuyến nghị từ mô phỏng GNN:</div>
+                            <ul class="small text-secondary ps-3 mb-0" id="wiGuidanceList">
+                                <li class="py-1">Kéo thanh trượt bên cạnh hoặc chọn kịch bản mẫu để tính lộ trình cải thiện tối ưu.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-7">
+                    <div class="p-3 rounded border h-100">
+                        <div class="mb-3">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-1">
+                                <label for="wiAttendedSlider" class="form-label small fw-semibold mb-0">
+                                    1. Tổng buổi có mặt kỳ vọng cuối môn (trên 9 buổi)
+                                </label>
+                                <div class="d-flex align-items-center gap-1">
+                                    <strong class="small text-primary" id="wiAttendedValue"></strong>
+                                    <span id="wiAttendanceRuleBadge" class="badge"></span>
+                                </div>
+                            </div>
+                            <input type="range" class="form-range" id="wiAttendedSlider"
+                                   min="0" max="9" step="0.5"
+                                   value="@wiProjectedPresent.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                            <div class="small text-muted">
+                                Đã ghi nhận: <strong>@GNN_EduGuard.Services.AttendanceProgress.FormatNum(wiPresent)/@wiHeld buổi</strong> · Còn tối đa <strong>@wiRemaining buổi</strong> chưa điểm danh (tối đa đạt @GNN_EduGuard.Services.AttendanceProgress.FormatNum(wiProjectedPresent)/9 buổi nếu không xin học bù).
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label for="wiScoreSlider" class="form-label small fw-semibold mb-0">
+                                    2. Điểm TB Kiểm tra &amp; Bài tập mục tiêu (thang 10)
+                                </label>
+                                <strong class="small text-primary" id="wiScoreValue"></strong>
+                            </div>
+                            <input type="range" class="form-range" id="wiScoreSlider"
+                                   min="0" max="10" step="0.5"
+                                   value="@wiInitScore10.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                        </div>
+
+                        <div class="row g-2">
+                            <div class="col-sm-6">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label for="wiSubmissionSlider" class="form-label small fw-semibold mb-0">3. Tỷ lệ làm bài</label>
+                                    <strong class="small text-primary" id="wiSubmissionValue"></strong>
+                                </div>
+                                <input type="range" class="form-range" id="wiSubmissionSlider"
+                                       min="0" max="100" step="5" value="@wiInitSubPct" />
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label for="wiLateSlider" class="form-label small fw-semibold mb-0">4. Tỷ lệ nộp trễ</label>
+                                    <strong class="small text-primary" id="wiLateValue"></strong>
+                                </div>
+                                <input type="range" class="form-range" id="wiLateSlider"
+                                       min="0" max="100" step="5" value="@wiInitLatePct" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        }
+        @if (marks.Count > 0)
+        {
+            <section class="card p-3 mb-4">
+                <h5 class="fw-bold">Điểm Kiểm tra &amp; Bài tập LMS kỳ này</h5>
+                <table class="table mb-0"><thead><tr><th>Buổi học</th><th>Đầu điểm</th><th>Trạng thái</th><th>Điểm</th></tr></thead><tbody>
+                @foreach (var mark in marks)
+                {
+                    <tr>
+                        <td>Buổi @mark.Session</td>
+                        <td>@mark.Assignment</td>
+                        <td>
+                            @if (!mark.Submitted)
+                            {
+                                <span class="badge bg-danger-subtle text-danger border">Vắng KT / Chưa nộp (0đ)</span>
+                            }
+                            else if (mark.IsLate)
+                            {
+                                <span class="badge bg-warning-subtle text-warning-emphasis border">Nộp trễ</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success-subtle text-success border">Đúng hạn / Đã làm</span>
+                            }
+                        </td>
+                        <td>@mark.Score/10 @if (mark.IsLow) { <strong class="text-danger ms-1">Cảnh báo dưới 5</strong> }</td>
+                    </tr>
+                }
+                </tbody></table>
+            </section>
+        }
+        <section class="card p-3 mb-4">
+            <h5 class="fw-bold">Vấn đề bài tập theo tuần</h5>
+            @if (Model.AssignmentIssues is null)
+            {
+                <p class="mb-0 text-muted">Chưa có dữ liệu bài tập để đối chiếu.</p>
+            }
+            else if (Model.AssignmentIssues.Count == 0)
+            {
+                <p class="mb-0 text-muted">Chưa ghi nhận bài tập thiếu hoặc nộp trễ.</p>
+            }
+            else
+            {
+                <table class="table mb-0">
+                    <thead><tr><th scope="col">Tuần đến hạn</th><th scope="col">Lý do</th></tr></thead>
+                    <tbody>
+                    @foreach (var issue in Model.AssignmentIssues)
+                    {
+                        <tr><td>Tuần @issue.Week</td><td>@issue.Reason</td></tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </section>
+        @if (Model.Explanations.Any())
+        {
         <div class="card p-3 mb-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h5 class="fw-bold mb-0">
-                    <i class="bi bi-lightbulb-fill text-warning me-2"></i>Giải thích 7 Đặc trưng Nút (Gradient × Counterfactual XAI)
+                    <i class="ph-duotone ph-lightbulb-filament text-warning me-2"></i>@(isStudentView ? "Các yếu tố ảnh hưởng tới tiến độ học tập của bạn" : "Vì sao hồ sơ có mức nguy cơ này?")
                 </h5>
                 <span class="badge bg-light text-dark border">Đối chiếu chuẩn nhóm an toàn</span>
             </div>
@@ -306,7 +467,7 @@
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
                                 <h6 class="fw-bold mb-1 @(exp.IsNegativeImpact ? "text-danger" : "text-success")">
-                                    <i class="bi @(exp.IsNegativeImpact ? "bi-arrow-up-circle-fill text-danger" : "bi-check-circle-fill text-success") me-1"></i>
+                                    <i class="@(exp.IsNegativeImpact ? "ph-fill ph-arrow-circle-up text-danger" : "ph-fill ph-check-circle text-success") me-1"></i>
                                     @exp.FeatureName
                                 </h6>
                                 <p class="text-muted small mb-0">@exp.Description</p>
@@ -320,11 +481,12 @@
             </div>
         </div>
 
+        }
         <!-- Intervention Log & Tracking (Actionable Loop) -->
         <div class="card p-3 border-primary-subtle">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h5 class="fw-bold text-primary mb-0">
-                    <i class="bi bi-journal-check me-2"></i>Nhật ký Can thiệp & Đồng hành Học vụ
+                    <i class="ph-duotone ph-notebook me-2"></i>Nhật ký Can thiệp & Đồng hành Học vụ
                 </h5>
                 <span class="badge bg-primary-subtle text-primary border">@Model.InterventionHistory.Count bản ghi</span>
             </div>
@@ -334,6 +496,7 @@
                 <form asp-controller="Students" asp-action="AddIntervention" method="post" class="mb-3 p-3 bg-light rounded border">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="studentId" value="@sv.Id" />
+                    <label class="form-label small fw-semibold mb-2">Hạn phản hồi (tùy chọn) <input type="date" name="dueDate" min="@DateOnly.FromDateTime(DateTime.Today.AddDays(1)).ToString("yyyy-MM-dd")" class="form-control form-control-sm mt-1" /></label>
                     <div class="row g-2 mb-2">
                         <div class="col-md-4">
                             <label class="form-label small fw-semibold mb-1">Hình thức hỗ trợ</label>
@@ -346,14 +509,11 @@
                             </select>
                         </div>
                         <div class="col-md-8">
-                            <label class="form-label small fw-semibold mb-1">Ghi chú kết quả & cam kết của sinh viên</label>
+                            <label class="form-label small fw-semibold mb-1">Nội dung tư vấn / Yêu cầu hỗ trợ của Giảng viên</label>
                             <div class="input-group input-group-sm">
-                                <input type="text" id="interventionNotesInput" name="notes" class="form-control" placeholder="Nhập nội dung tư vấn hoặc nhấn 'Chép từ AI Agent'..." required />
-                                <button type="button" class="btn btn-outline-secondary" onclick="copyAgentPlanToNotes()">
-                                    <i class="bi bi-clipboard-check"></i> Chép từ AI
-                                </button>
+                                <textarea rows="2" id="interventionNotesInput" name="notes" class="form-control" placeholder="Nhập nội dung tư vấn, yêu cầu hỗ trợ..." required></textarea>
                                 <button type="submit" class="btn btn-primary">
-                                    <i class="bi bi-save me-1"></i> Lưu nhật ký
+                                    <i class="ph-duotone ph-floppy-disk me-1"></i> Lưu nhật ký
                                 </button>
                             </div>
                         </div>
@@ -371,12 +531,51 @@
                     <div class="list-group-item px-0 py-2">
                         <div class="d-flex justify-content-between align-items-center">
                             <span class="fw-semibold small text-dark">
-                                <i class="bi bi-person-check-fill text-success me-1"></i>@log.AdvisorName
+                                <i class="ph-fill ph-user-check text-success me-1"></i>@log.AdvisorName · @(log.AdvisorRole == "System" ? "Tự động" : log.AdvisorRole == "Admin" ? "Phòng Đào tạo" : "Cố vấn")
                                 <span class="badge bg-info-subtle text-dark border ms-1">@log.ActionType</span>
                             </span>
                             <small class="text-muted">@log.CreatedAt.ToString("dd/MM/yyyy HH:mm")</small>
                         </div>
-                        <div class="small text-secondary mt-1">@log.Notes</div>
+                        @if (!string.IsNullOrWhiteSpace(log.WarningContent))
+                        {
+                            <div class="mt-2 p-2 rounded border border-danger-subtle bg-danger-subtle bg-opacity-25 small">
+                                <div class="fw-semibold text-danger mb-1">
+                                    <i class="ph-fill ph-warning me-1"></i>Nội dung cảnh báo học vụ đã gửi:
+                                </div>
+                                @foreach (var line in log.WarningContent.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+                                {
+                                    <div class="text-dark">• @line</div>
+                                }
+                            </div>
+                        }
+                        <div class="small text-secondary mt-1">@log.AdvisorNotes</div>
+                        @if (log.ReviewedAt is DateTime reviewed)
+                        {
+                            <p class="small mb-1">Đánh giá ngày @reviewed.ToString("dd/MM/yyyy") · @log.ReviewNote</p>
+                        }
+                        <p class="small">@(log.Status switch { InterventionStatus.Completed => "Hoàn tất", InterventionStatus.Committed => "SV đã gửi cam kết", _ => "Chờ SV phản hồi" })
+                            @if (log.DueDate.HasValue) { <span> · Hạn phản hồi @log.DueDate.Value.ToString("dd/MM/yyyy")</span> }
+                        </p>
+                        @if (log.StudentRespondedAt.HasValue)
+                        {
+                            <p><strong>Cam kết của sinh viên</strong> · @log.StudentRespondedAt.Value.ToString("dd/MM/yyyy HH:mm")<br />@log.StudentCommitment</p>
+                        }
+                        @if (isStudentView && log.Status != InterventionStatus.Completed)
+                        {
+                            <form asp-action="SubmitCommitment" method="post">
+                                <input type="hidden" name="logId" value="@log.Id" />
+                                <label for="reply-@log.Id">Xác nhận &amp; Gửi cam kết khắc phục</label>
+                                <textarea id="reply-@log.Id" rows="2" class="form-control" name="commitment" required>@log.StudentCommitment</textarea>
+                                <button class="btn btn-primary btn-sm mt-1">Gửi cam kết</button>
+                            </form>
+                        }
+                        else if (!isStudentView && log.Status == InterventionStatus.Committed)
+                        {
+                            <form asp-action="UpdateInterventionStatus" method="post">
+                                <input type="hidden" name="logId" value="@log.Id" />
+                                <button name="status" value="Completed" class="btn btn-outline-success btn-sm">Đánh dấu hoàn tất</button>
+                            </form>
+                        }
                     </div>
                 }
             </div>
@@ -385,136 +584,114 @@
 </div>
 
 @section Scripts {
+<script src="~/js/ego-graph.js" asp-append-version="true"></script>
+<script src="~/js/what-if-simulator.js" asp-append-version="true"></script>
 <script>
-    const ctxRadar = document.getElementById('studentRadarChart').getContext('2d');
-    const attendanceNormalized = @attPercent;
-    const vleNormalized = Math.min(100, Math.round((@sv.TotalVleClicks / 500) * 100));
-    const gpaNormalized = Math.round((@sv.GpaBefore / 4.0) * 100);
-    const onTimeSubmissionRate = Math.round((1 - @sv.LateSubmissionRate) * 100);
-    const scoreNormalized = Math.round(@sv.AssignmentAverageScore);
-
-    new Chart(ctxRadar, {
-        type: 'radar',
-        data: {
-            labels: ['Điểm danh trên lớp', 'Tương tác VLE', 'GPA tích lũy', 'Nộp bài đúng hạn', 'Điểm Assignment', 'Độ an toàn'],
-            datasets: [
-                {
-                    label: '@Html.Raw(sv.FullName)',
-                    data: [attendanceNormalized, vleNormalized, gpaNormalized, onTimeSubmissionRate, scoreNormalized, Math.round((1 - @sv.RiskProbability.ToString(System.Globalization.CultureInfo.InvariantCulture)) * 100)],
-                    fill: true,
-                    backgroundColor: 'rgba(0, 153, 255, 0.16)',
-                    borderColor: '#0099FF',
-                    pointBackgroundColor: '#0099FF'
-                },
-                {
-                    label: 'Chuẩn an toàn (>=80% điểm danh)',
-                    data: [85, 75, 80, 90, 85, 85],
-                    fill: true,
-                    backgroundColor: 'rgba(15, 23, 42, 0.05)',
-                    borderColor: '#64748B',
-                    borderDash: [5, 5]
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: { r: { suggestedMin: 0, suggestedMax: 100 } }
-        }
-    });
-
-    const ctxEW = document.getElementById('earlyWarningChart').getContext('2d');
-    new Chart(ctxEW, {
-        type: 'line',
-        data: {
-            labels: [@Html.Raw(trajWeeks)],
-            datasets: [
-                {
-                    label: 'Xác suất Nguy cơ (%)',
-                    data: [@Html.Raw(trajScores)],
-                    borderColor: '#F42902',
-                    backgroundColor: 'rgba(244, 41, 2, 0.10)',
-                    fill: true,
-                    tension: 0.3,
-                    pointRadius: 5,
-                    pointBackgroundColor: '#F42902'
-                },
-                {
-                    label: 'Ngưỡng Cảnh báo Cao (70%)',
-                    data: [70, 70, 70, 70, 70],
-                    borderColor: '#0099FF',
-                    borderDash: [6, 4],
-                    pointRadius: 0,
-                    fill: false
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                y: { min: 0, max: 100, title: { display: true, text: 'Risk (%)' } }
-            }
-        }
-    });
-
-    function copyAgentPlanToNotes() {
-        const outBox = document.getElementById('agentOutputBox');
-        const notesInput = document.getElementById('interventionNotesInput');
-        if (outBox && notesInput) {
-            const text = outBox.textContent.trim();
-            notesInput.value = text.length > 220 ? text.substring(0, 220) + '...' : text;
-        }
+    const egoGraphPayload = @Json.Serialize(Model.EgoGraph);
+    if (egoGraphPayload && window.initEduGuardEgoGraph) {
+        window.initEduGuardEgoGraph({
+            containerId: 'studentEgoGraphCanvas',
+            inspectorId: 'egoGraphInspector',
+            filterButtonsSelector: '.eg-graph-filter-btn',
+            resetBtnId: 'resetEgoGraphBtn',
+            data: egoGraphPayload
+        });
     }
 
-    async function runAgentConsultation(studentId) {
-        const btn = document.getElementById('btnConsultAgent');
-        const outBox = document.getElementById('agentOutputBox');
-        const srcBox = document.getElementById('agentSourcesBox');
-        const srcBadges = document.getElementById('agentSourcesBadges');
-
-        btn.disabled = true;
-        outBox.innerHTML = '<div class="text-primary mb-2"><span class="spinner-border spinner-border-sm me-2"></span>Đang truy vấn kết quả Điểm danh + đồ thị GNN, tìm kiếm Vector DB (Obsidian)...</div><div class="eg-skeleton mb-2" style="height: 14px; width: 85%;"></div><div class="eg-skeleton" style="height: 14px; width: 65%;"></div>';
-
-        try {
-            const resp = await fetch(`/api/predictionsapi/consult/${studentId}`, { method: 'POST' });
-            const data = await resp.json();
-            if (data.agent_consultation) {
-                outBox.textContent = data.agent_consultation.analysis_and_plan;
-                const sources = data.agent_consultation.retrieved_sources || [];
-                if (sources.length > 0) {
-                    srcBox.classList.remove('d-none');
-                    srcBadges.innerHTML = sources.map(s => `<span class="badge bg-secondary-subtle text-dark border me-1">${s}</span>`).join('');
-                }
-            } else {
-                outBox.textContent = JSON.stringify(data, null, 2);
-            }
-        } catch (err) {
-            outBox.textContent = 'Lỗi kết nối AI Service: ' + err.message;
-        } finally {
-            btn.disabled = false;
-        }
+    if (window.initEduGuardWhatIf) {
+        window.initEduGuardWhatIf({
+            rootId: 'whatIfSimulatorCard',
+            studentId: @sv.Id,
+            currentRisk: @sv.RiskProbability.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture),
+            initialAttended: @wiProjectedPresent.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture),
+            maxRealisticAttended: @wiProjectedPresent.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture),
+            targetTotalSessions: 9,
+            initialScore10: @wiInitScore10.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture),
+            initialSubmissionPct: @wiInitSubPct,
+            initialLatePct: @wiInitLatePct
+        });
     }
 
-    async function sendCustomAgentQuestion() {
-        const input = document.getElementById('agentChatInput');
-        const outBox = document.getElementById('agentOutputBox');
-        const q = input.value.trim();
-        if (!q) return;
+    const weeklyReadings = @Json.Serialize(weeklyPoints);
+    function showSampleWeek() {
+        if (!weeklyReadings.length) return;
+        const point = weeklyReadings[Math.floor(Math.random() * weeklyReadings.length)];
+        document.getElementById('weekReading').textContent = 'Mốc ' + point.week + ' · Điểm cảnh báo ' + point.percent + '/100';
+    }
+    const sampleBtn = document.getElementById('sampleWeek');
+    if (sampleBtn) {
+        sampleBtn.onclick = showSampleWeek;
+        showSampleWeek();
+    }
+    const ewCanvas = document.getElementById('earlyWarningChart');
+    if (ewCanvas && weeklyReadings.length) {
+        const ctxEW = ewCanvas.getContext('2d');
+        const areaGradient = ctxEW.createLinearGradient(0, 0, 0, 240);
+        areaGradient.addColorStop(0, 'rgba(244, 41, 2, 0.32)');
+        areaGradient.addColorStop(0.65, 'rgba(244, 41, 2, 0.12)');
+        areaGradient.addColorStop(1, 'rgba(244, 41, 2, 0.02)');
 
-        outBox.innerHTML = '<div class="text-primary mb-2"><span class="spinner-border spinner-border-sm me-2"></span>Local AI Agent đang suy luận câu trả lời...</div><div class="eg-skeleton" style="height: 14px; width: 75%;"></div>';
-        try {
-            const resp = await fetch('/api/predictionsapi/chat', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ message: `[Hồ sơ SV: @Html.Raw(sv.FullName), Điểm danh: @sv.AttendedSessions/@sv.TotalSessions buổi (@attPercent%), GPA: @sv.GpaBefore, Risk: @((int)(sv.RiskProbability*100))%] Câu hỏi: ${q}` })
-            });
-            const data = await resp.json();
-            outBox.textContent = data.reply || JSON.stringify(data);
-            input.value = '';
-        } catch (err) {
-            outBox.textContent = 'Lỗi kết nối AI Service: ' + err.message;
-        }
+        new Chart(ctxEW, {
+            type: 'line',
+            data: {
+                labels: weeklyReadings.map(point => 'Tuần ' + point.week),
+                datasets: [
+                    {
+                        label: 'Xác suất Nguy cơ (%)',
+                        data: weeklyReadings.map(point => point.percent),
+                        borderColor: '#F42902',
+                        borderWidth: 2.5,
+                        backgroundColor: areaGradient,
+                        fill: 'origin',
+                        tension: 0.35,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        pointBackgroundColor: '#F42902',
+                        pointBorderColor: '#FFFFFF',
+                        pointBorderWidth: 1.5
+                    },
+                    {
+                        label: 'Ngưỡng Cảnh báo Cao (70%)',
+                        data: Array(weeklyReadings.length).fill(70),
+                        borderColor: '#DC2626',
+                        borderWidth: 1.5,
+                        borderDash: [6, 4],
+                        pointRadius: 0,
+                        fill: false
+                    },
+                    {
+                        label: 'Ngưỡng Cần lưu ý (40%)',
+                        data: Array(weeklyReadings.length).fill(40),
+                        borderColor: '#F59E0B',
+                        borderWidth: 1.5,
+                        borderDash: [4, 4],
+                        pointRadius: 0,
+                        fill: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y}%`
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        min: 0,
+                        max: 100,
+                        ticks: { callback: val => val + '%' },
+                        title: { display: true, text: 'Nguy cơ (%)' }
+                    }
+                }
+            }
+        });
     }
 </script>
 }

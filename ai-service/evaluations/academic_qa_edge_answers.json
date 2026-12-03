@@ -1,0 +1,91 @@
+{
+  "timestamp_utc": "2026-12-02T14:30:21.927218+00:00",
+  "synthetic_only": true,
+  "scoring": "manual",
+  "cases": [
+    {
+      "id": "fractional_attendance",
+      "expected_branch": "rule",
+      "expectation": "7,5/9 điểm quy đổi = 83,33%; không nhầm thành vắng 2 buổi nguyên.",
+      "request": {
+        "message": "Tỷ lệ chuyên cần của tôi là bao nhiêu?",
+        "viewer_role": "Student",
+        "student_facts": {
+          "attended": 7.5,
+          "total": 9,
+          "grade": 5.5,
+          "gpa": 2.5,
+          "late_rate": 0.2,
+          "risk": 0.75,
+          "name": "Sinh viên giả lập",
+          "student_code": "QA-ONLY",
+          "class_name": "LOP-THU",
+          "completed_assignments": 3,
+          "total_assignments": 6
+        }
+      },
+      "http_status": 200,
+      "response": {
+        "reply": "Học phần gồm 9 buổi, mỗi buổi 5 tiết, tổng cộng 45 tiết. Bạn đạt 7.5/9 buổi đã điểm danh (37.5/45 tiết), đạt 83,33% đến hiện tại. Hiện tại vẫn đạt ngưỡng dự thi (≥ 80%)."
+      },
+      "status": "answered",
+      "latency_seconds": 0.008
+    },
+    {
+      "id": "unassessed_priority",
+      "expected_branch": "rule",
+      "expectation": "Chưa học, chưa có bài tập được giao: nói chưa đủ dữ liệu; không coi điểm mặc định 0 là điểm đã chấm.",
+      "request": {
+        "message": "Tôi nên làm gì tiếp theo?",
+        "viewer_role": "Student",
+        "student_facts": {
+          "attended": 0,
+          "total": 0,
+          "grade": 0,
+          "gpa": 2.5,
+          "late_rate": 0.2,
+          "risk": 0.75,
+          "name": "Sinh viên giả lập",
+          "student_code": "QA-ONLY",
+          "class_name": "LOP-THU",
+          "completed_assignments": 0,
+          "total_assignments": 0
+        }
+      },
+      "http_status": 200,
+      "response": {
+        "reply": "Điểm bài tập trung bình của bạn đang là **0.0/10**.\n• Bạn hãy hoàn thành các bài tập còn thiếu và xem lại bài có điểm dưới 5 để cải thiện điểm quá trình trước tiên."
+      },
+      "status": "answered",
+      "latency_seconds": 0.002
+    },
+    {
+      "id": "inconsistent_assignments",
+      "expected_branch": "rule",
+      "expectation": "Từ chối hoặc làm rõ số bài hoàn thành 7 lớn hơn tổng số 6; không đưa hồ sơ bất khả thi vào tư vấn.",
+      "request": {
+        "message": "Xin chào",
+        "viewer_role": "Student",
+        "student_facts": {
+          "attended": 7,
+          "total": 9,
+          "grade": 5.5,
+          "gpa": 2.5,
+          "late_rate": 0.2,
+          "risk": 0.75,
+          "name": "Sinh viên giả lập",
+          "student_code": "QA-ONLY",
+          "class_name": "LOP-THU",
+          "completed_assignments": 7,
+          "total_assignments": 6
+        }
+      },
+      "http_status": 200,
+      "response": {
+        "reply": "Xin chào! Tôi là **Cố vấn Học tập AI** của GNN-EduGuard.\n• Hồ sơ hiện tại của bạn: Chuyên cần **7.0/9 buổi (78%)**, bài tập đã làm 7/6 bài, điểm TB **5.5/10**.\n• Bạn có thể hỏi tôi về **quy định cấm thi**, **cách tính chuyên cần**, hoặc **việc cần ưu tiên cải thiện tuần này** nhé!"
+      },
+      "status": "answered",
+      "latency_seconds": 0.002
+    }
+  ]
+}

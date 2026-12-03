@@ -1,12 +1,13 @@
 import os
 import re
 import sys
-import time
+import threading
 import glob
+from pathlib import Path
 from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler
-from .vector_store import ObsidianVectorStore
-from .embedder import OllamaEmbedder
+from .vector_store import ObsidianVectorStore, classify_source
+from .embedder import GeminiEmbedder, EmbeddingUnavailable
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -17,10 +18,18 @@ VECTOR_BLOCK_END = "<!-- VECTOR_LINKS_END -->"
 
 
 class ObsidianVaultSync:
-    def __init__(self, vault_path: str = DEFAULT_VAULT_PATH):
+    def __init__(self, vault_path: str = DEFAULT_VAULT_PATH, store: ObsidianVectorStore = None):
         self.vault_path = os.path.abspath(vault_path)
-        self.store = ObsidianVectorStore()
+        self.store = store if store is not None else ObsidianVectorStore()
         self._is_updating_links = False
+
+    def source_for_path(self, file_path: str) -> str:
+        """Reject paths/symlinks outside the configured vault, including deleted paths."""
+        root = Path(self.vault_path).resolve()
+        relative = Path(file_path).resolve().relative_to(root)
+        if any(part.startswith(".") for part in relative.parts):
+            raise ValueError("Hidden vault paths are not indexed")
+        return relative.as_posix()
 
     @staticmethod
     def strip_vector_block(content: str) -> str:
@@ -63,29 +72,67 @@ class ObsidianVaultSync:
 
         return chunks
 
-    def sync_file(self, file_path: str):
+    def sync_file(self, file_path: str, *, stop_event: threading.Event = None) -> bool:
         """Index a single markdown file into ChromaDB."""
-        if not file_path.endswith(".md"):
-            return
-
-        rel_path = os.path.relpath(file_path, self.vault_path).replace("\\", "/")
+        if not file_path.lower().endswith(".md"):
+            return True
         try:
-            with open(file_path, "r", encoding="utf-8") as f:
-                content = f.read()
-
-            chunks = self.chunk_markdown(content)
-            for i, chunk in enumerate(chunks):
-                doc_id = f"{rel_path}#chunk_{i}"
-                metadata = {
-                    "source": rel_path,
-                    "chunk_index": i,
-                    "file_name": os.path.basename(file_path)
-                }
-                self.store.add_document_chunk(doc_id, chunk, metadata)
+            rel_path = self.source_for_path(file_path)
+            with self.store.source_sync_lock:
+                with open(file_path, "r", encoding="utf-8") as f:
+                    content = f.read()
+                chunks = self.chunk_markdown(content)
+                if classify_source(rel_path) == "policy":
+                    chunks = ["[Cấu hình DEMO của dự án; chưa được trường phê duyệt.]\n" + chunk for chunk in chunks]
+                metadata = {"file_name": os.path.basename(file_path),
+                            "title": self.extract_title(content, Path(file_path).stem),
+                            "approval_status": "draft_not_teacher_reviewed"}
+                if not self.store.replace_source(rel_path, chunks, metadata, stop_event=stop_event):
+                    return False
             print(f"[OK] Indexed {len(chunks)} chunks from: {rel_path}")
+            return True
+        except EmbeddingUnavailable as e:
+            print(f"[WARN] Vault indexing paused: {e}")
+            return False
         except Exception as e:
-            print(f"[ERROR] Error syncing {file_path}: {e}")
+            print(f"[ERROR] Vault indexing failed ({type(e).__name__}).")
+            return False
 
+    def remove_file(self, file_path: str) -> bool:
+        try:
+            source = self.source_for_path(file_path)
+            if not source.lower().endswith(".md"):
+                return True
+            with self.store.source_sync_lock:
+                # A delayed delete event must not remove a file recreated meanwhile.
+                if os.path.isfile(file_path):
+                    return self.sync_file(file_path)
+                self.store.delete_source(source)
+            return True
+        except Exception as exc:
+            print(f"[ERROR] Vault removal failed ({type(exc).__name__}).")
+            return False
+
+    def move_file(self, old_path: str, new_path: str) -> bool:
+        with self.store.source_sync_lock:
+            if new_path.lower().endswith(".md"):
+                try:
+                    self.source_for_path(new_path)
+                except ValueError:
+                    return self.remove_file(old_path)
+                if not self.sync_file(new_path):
+                    return False  # retain previous document until new source is ready
+            return self.remove_file(old_path)
+
+    def prune_missing_sources(self) -> bool:
+        if not os.path.isdir(self.vault_path):
+            return False
+        with self.store.source_sync_lock:
+            for source in self.store.indexed_sources():
+                candidate = os.path.join(self.vault_path, source)
+                if not os.path.isfile(candidate) and not self.remove_file(candidate):
+                    return False
+        return True
     def update_vector_links_in_vault(self, files: list[str], top_k: int = 4, min_similarity: float = 0.18) -> int:
         """
         Compute ChromaDB/Embedding Cosine Similarity between all Markdown files in the vault
@@ -124,7 +171,7 @@ class ObsidianVaultSync:
                 for j, doc_b in enumerate(doc_records):
                     if i == j:
                         continue
-                    sim = OllamaEmbedder.cosine_similarity(doc_a["embedding"], doc_b["embedding"])
+                    sim = GeminiEmbedder.cosine_similarity(doc_a["embedding"], doc_b["embedding"])
                     if sim >= min_similarity:
                         similarities.append((sim, doc_b))
 
@@ -160,18 +207,41 @@ class ObsidianVaultSync:
         finally:
             self._is_updating_links = False
 
-    def sync_all(self):
+    def sync_all(self, *, update_links: bool = False, stop_event: threading.Event = None):
         """Scan, index all markdown files in the vault, and build Obsidian Vector Graph links."""
         pattern = os.path.join(self.vault_path, "**", "*.md")
-        files = sorted(glob.glob(pattern, recursive=True))
+        files = []
+        for file in sorted(glob.glob(pattern, recursive=True)):
+            try:
+                self.source_for_path(file)
+                files.append(file)
+            except ValueError:
+                continue
         print(f"[INFO] Scanning vault at: {self.vault_path} (Found {len(files)} markdown files)")
-        for file in files:
-            self.sync_file(file)
-        updated_links = self.update_vector_links_in_vault(files)
+        complete = self.store.embedder.configured
+        if complete:
+            for file in files:
+                if (stop_event is not None and stop_event.is_set()) or not self.sync_file(file, stop_event=stop_event):
+                    # Stop on the first failure; the next sync resumes completed chunks.
+                    complete = False
+                    break
+        updated_links = 0
+        if complete:
+            # Prune only after a complete successful scan. A missing/unmounted vault
+            # is not evidence that every document should be deleted.
+            complete = self.prune_missing_sources()
+        if complete:
+            self.store.mark_initial_sync_complete()
+            if update_links:
+                try:
+                    updated_links = self.update_vector_links_in_vault(files)
+                except EmbeddingUnavailable as exc:
+                    print(f"[WARN] Vector links skipped: {exc}")
         stats = self.store.get_stats()
         stats["total_files"] = len(files)
         stats["vector_links_updated"] = updated_links
-        print(f"[DONE] Vault sync complete. Total chunks in Vector DB: {stats['total_chunks']}")
+        stats["sync_complete"] = complete
+        print(f"[SYNC] Vault sync {'complete' if complete else 'incomplete'}. Total chunks: {stats['total_chunks']}")
         return stats
 
 
@@ -182,31 +252,73 @@ class VaultFileChangeHandler(FileSystemEventHandler):
     def on_modified(self, event):
         if self.syncer._is_updating_links:
             return
-        if not event.is_directory and event.src_path.endswith(".md"):
+        if not event.is_directory and event.src_path.lower().endswith(".md"):
             print(f"[CHANGE] Detected file change: {event.src_path}")
             self.syncer.sync_file(event.src_path)
 
     def on_created(self, event):
         if self.syncer._is_updating_links:
             return
-        if not event.is_directory and event.src_path.endswith(".md"):
+        if not event.is_directory and event.src_path.lower().endswith(".md"):
             print(f"[NEW] Detected new file: {event.src_path}")
             self.syncer.sync_file(event.src_path)
 
+    def on_deleted(self, event):
+        if self.syncer._is_updating_links:
+            return
+        if event.is_directory:
+            self.syncer.prune_missing_sources()
+        else:
+            self.syncer.remove_file(event.src_path)
 
-def start_live_watcher(vault_path: str = DEFAULT_VAULT_PATH, sync_on_start: bool = False):
-    syncer = ObsidianVaultSync(vault_path)
-    if sync_on_start:
-        syncer.sync_all()
+    def on_moved(self, event):
+        if self.syncer._is_updating_links:
+            return
+        if event.is_directory:
+            try:
+                self.syncer.source_for_path(event.dest_path)
+            except ValueError:
+                self.syncer.prune_missing_sources()
+                return
+            if all(self.syncer.sync_file(str(path)) for path in Path(event.dest_path).rglob("*.md")):
+                self.syncer.prune_missing_sources()
+        else:
+            self.syncer.move_file(event.src_path, event.dest_path)
+
+
+def start_live_watcher(vault_path: str = DEFAULT_VAULT_PATH, sync_on_start: bool = True,
+                       store: ObsidianVectorStore = None):
+    if os.getenv("AI_VAULT_WATCH_ENABLED", "true").lower() == "false":
+        print("[WATCHER] Disabled by AI_VAULT_WATCH_ENABLED.")
+        return None
+    syncer = ObsidianVaultSync(vault_path, store=store)
     event_handler = VaultFileChangeHandler(syncer)
     observer = Observer()
     observer.schedule(event_handler, vault_path, recursive=True)
     observer.start()
+    observer.initial_sync_stop = threading.Event()
+    observer.initial_sync_thread = None
+    if syncer.store.embedder.configured and (sync_on_start or syncer.store.needs_initial_sync):
+        def initialize_index():
+            try:
+                # Reconcile changes/deletions made while the process was offline.
+                # Unchanged chunks reuse stored vectors, without paid embedding calls.
+                syncer.sync_all(update_links=False, stop_event=observer.initial_sync_stop)
+            except Exception as exc:
+                print(f"[WARN] Initial Gemini index incomplete ({type(exc).__name__}). Retry vault sync.")
+
+        observer.initial_sync_thread = threading.Thread(target=initialize_index, daemon=True)
+        observer.initial_sync_thread.start()
     print(f"[WATCHER] Live Watcher is watching: {vault_path}")
     return observer
 
 
 if __name__ == "__main__":
+    from dotenv import load_dotenv
+    load_dotenv(os.path.join(os.path.dirname(__file__), "..", "..", ".env"))
     syncer = ObsidianVaultSync()
-    syncer.sync_all()
+    try:
+        syncer.sync_all()
+    finally:
+        syncer.store.close()
 

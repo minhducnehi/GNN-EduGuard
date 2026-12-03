@@ -1,0 +1,162 @@
+@model GNN_EduGuard.Models.ViewModels.AdvisorPermissionsViewModel
+@{
+    ViewData["Title"] = "Phân quyền Giảng viên & Lớp học";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">
+            <i class="ph-duotone ph-user-gear text-primary me-2"></i>Phân quyền giảng viên phụ trách lớp học
+        </h3>
+        <p class="text-muted mb-0">
+            Tạo tài khoản giảng viên / cố vấn học tập, khởi tạo lớp học mới và phân quyền chính xác giảng viên nào quản lý lớp nào.
+        </p>
+    </div>
+    <a asp-action="Classes" class="btn btn-outline-primary">
+        <i class="ph-duotone ph-chalkboard me-1"></i> Xem Danh sách lớp học
+    </a>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Cột trái: Thêm Giảng viên mới -->
+    <div class="col-lg-7">
+        <div class="card p-4 h-100">
+            <h5 class="fw-bold mb-2">
+                <i class="ph-duotone ph-user-plus text-primary me-2"></i>Tạo tài khoản Giảng viên / Cố vấn mới
+            </h5>
+            <p class="text-muted small mb-3">
+                Giảng viên sau khi được tạo có thể đăng nhập ngay, xem riêng các lớp được giao và tải danh sách sinh viên lên lớp.
+            </p>
+
+            <form asp-action="CreateAdvisor" method="post" class="row g-3">
+                @Html.AntiForgeryToken()
+                <div class="col-sm-6">
+                    <label class="form-label fw-semibold small">Tên đăng nhập</label>
+                    <input type="text" name="username" class="form-control" placeholder="VD: gv.cnttd" required />
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label fw-semibold small">Mật khẩu khởi tạo</label>
+                    <input type="password" name="password" minlength="12" maxlength="128" autocomplete="new-password" class="form-control" required />
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label fw-semibold small">Họ và tên hiển thị</label>
+                    <input type="text" name="displayName" class="form-control" placeholder="VD: GV. Trần Quốc Bảo" required />
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label fw-semibold small">Email liên hệ</label>
+                    <input type="email" name="email" class="form-control" placeholder="VD: bao.tran@edu.vn" />
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold small d-block mb-2">Gán lớp phụ trách ban đầu</label>
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var cls in Model.Classes)
+                        {
+                            <label class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill border bg-light-subtle small cursor-pointer">
+                                <input type="checkbox" class="form-check-input m-0" name="assignedClasses" value="@cls.ClassName" />
+                                <span class="fw-semibold">@cls.ClassName</span>
+                            </label>
+                        }
+                    </div>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary fw-semibold">
+                        <i class="ph-bold ph-plus me-1"></i> Tạo tài khoản &amp; Gán quyền
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Cột phải: Thêm Lớp học mới -->
+    <div class="col-lg-5">
+        <div class="card p-4 h-100">
+            <h5 class="fw-bold mb-2">
+                <i class="ph-duotone ph-chalkboard-simple text-primary me-2"></i>Khởi tạo Lớp học phần mới
+            </h5>
+            <p class="text-muted small mb-3">
+                Thêm mã lớp trước để phân công cho giảng viên tự tải danh sách sinh viên (.xlsx) của lớp mình lên hệ thống.
+            </p>
+
+            <form asp-action="CreateClass" method="post" class="d-flex flex-column gap-3">
+                @Html.AntiForgeryToken()
+                <div>
+                    <label class="form-label fw-semibold small">Mã lớp học phần</label>
+                    <input type="text" name="className" class="form-control" placeholder="VD: CNTT-K24A" maxlength="40" required />
+                </div>
+                <div>
+                    <label class="form-label fw-semibold small">Giảng viên phụ trách (tùy chọn)</label>
+                    <select name="advisorUsername" class="form-select">
+                        <option value="">-- Chưa chọn --</option>
+                        @foreach (var adv in Model.Advisors)
+                        {
+                            <option value="@adv.Username">@adv.DisplayName (@adv.Username)</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-outline-primary fw-semibold mt-auto">
+                    <i class="ph-bold ph-plus-circle me-1"></i> Thêm lớp vào hệ thống
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Bảng Ma trận Phân quyền Giảng viên <-> Lớp học -->
+<div class="card p-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+            <h5 class="fw-bold mb-0">
+                <i class="ph-duotone ph-shield-check text-primary me-2"></i>Danh sách Giảng viên &amp; Phân quyền theo Lớp
+            </h5>
+            <small class="text-muted">Tick chọn các lớp muốn giao cho từng giảng viên rồi nhấn <strong>Lưu phân quyền</strong>. Hiệu lực áp dụng tức thời.</small>
+        </div>
+        <span class="badge eg-badge-normal px-3 py-2 rounded-pill">@Model.Advisors.Count giảng viên &bull; @Model.Classes.Count lớp</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th style="min-width: 220px;">Giảng viên / Cố vấn</th>
+                    <th>Các lớp được phân quyền phụ trách</th>
+                    <th class="text-end" style="width: 160px;">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var adv in Model.Advisors)
+                {
+                    var assignedSet = adv.AssignedClasses.ToHashSet(StringComparer.OrdinalIgnoreCase);
+                    <tr>
+                        <td>
+                            <div class="fw-bold">@adv.DisplayName</div>
+                            <small class="text-muted">Tài khoản: <code>@adv.Username</code> &bull; @adv.Email</small>
+                        </td>
+                        <td colspan="2">
+                            <form asp-action="UpdateAdvisorClasses" method="post" class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="username" value="@adv.Username" />
+                                <div class="d-flex flex-wrap gap-2">
+                                    @foreach (var cls in Model.Classes)
+                                    {
+                                        var isChecked = assignedSet.Contains(cls.ClassName);
+                                        <label class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill border @(isChecked ? "bg-primary-subtle border-primary-subtle" : "bg-light-subtle") small">
+                                            <input type="checkbox" class="form-check-input m-0"
+                                                   name="assignedClasses"
+                                                   value="@cls.ClassName"
+                                                   checked="@isChecked" />
+                                            <span class="fw-semibold">@cls.ClassName</span>
+                                            <span class="text-muted">(@cls.TotalStudents SV)</span>
+                                        </label>
+                                    }
+                                </div>
+                                <button type="submit" class="btn btn-sm btn-primary fw-semibold flex-shrink-0">
+                                    <i class="ph-bold ph-floppy-disk me-1"></i> Lưu phân quyền
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,20 @@
+{
+  "HGT (HeteroGNN)": {
+    "f1_macro": 0.8377,
+    "f1_risk": 0.83,
+    "recall_risk": 0.9765,
+    "precision_risk": 0.7217,
+    "auc_roc": 0.9784,
+    "threshold": 0.54,
+    "temperature": 0.2777,
+    "ece": 0.0905,
+    "brier": 0.1442
+  },
+  "HGT + LSTM (Temporal)": {
+    "f1_macro": 0.8026,
+    "f1_risk": 0.7547,
+    "recall_risk": 0.7059,
+    "precision_risk": 0.8108,
+    "auc_roc": 0.7915
+  }
+}

@@ -4,8 +4,8 @@ End-to-end training pipeline for GNN-EduGuard (inspired by OULAD `run_pipeline.p
 Stages:
   1. Data generation / ETL + data quality profiling      -> data_quality_report.json
   2. Heterogeneous graph construction (+ train-only caps) -> graph.pt, student_features.csv
-  3. Tabular baselines (GridSearchCV) + feature importance -> baseline_metrics.json, feature_importance.json
-  4. Static HGT training                                   -> best_hgt_model.pt, benchmark_summary.json
+  3. Tabular baselines (GridSearchCV)                      -> baseline_metrics.json, baseline_feature_importance.json
+  4. Static HGT training + GNN XAI feature importance      -> best_hgt_model.pt, benchmark_summary.json, feature_importance.json
   5. Causal Temporal HGT + LSTM (early warning)            -> best_temporal_hgt.pt, early_warning_metrics.json
   6. Ablation study                                        -> ablation_metrics.json
 
@@ -34,13 +34,15 @@ def _stage(name, fn, *args, **kwargs):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="GNN-EduGuard training pipeline")
     parser.add_argument("--epochs", type=int, default=120, help="Static HGT epochs")
-    parser.add_argument("--temporal-epochs", type=int, default=100, help="Temporal HGT epochs")
+    parser.add_argument("--temporal-epochs", type=int, default=80, help="Temporal HGT epochs")
+    parser.add_argument("--scale-oulad", type=int, default=0, help="Extract N real stratified OULAD students from zip archive (e.g. 3000)")
     parser.add_argument("--generate-synthetic", action="store_true", help="Explicitly replace raw CSVs with synthetic sample data")
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 
     from gnn.data_loader import OuladDataLoader
+    from gnn.prepare_oulad_scale import extract_oulad_3000
     from gnn.data_quality import run_data_quality
     from gnn.train import train_hgt_model
     from gnn.temporal_model import train_and_evaluate_temporal
@@ -49,7 +51,9 @@ def main(argv=None):
     start = time.perf_counter()
     raw_dir = Path(__file__).resolve().parent / "gnn" / "data" / "raw"
     required = {"courses.csv", "vle.csv", "assessments.csv", "studentInfo.csv", "studentRegistration.csv", "studentAssessment.csv", "studentVle.csv", "studentAttendance.csv"}
-    if args.generate_synthetic:
+    if args.scale_oulad and args.scale_oulad > 0:
+        _stage(f"1. Extract stratified {args.scale_oulad}-student OULAD dataset", extract_oulad_3000, target_students=args.scale_oulad)
+    elif args.generate_synthetic:
         _stage("1. Generate OULAD-schema data", OuladDataLoader().generate_synthetic_oulad_sample, 300, 4)
     else:
         missing = sorted(name for name in required if not (raw_dir / name).is_file())

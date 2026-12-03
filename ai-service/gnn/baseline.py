@@ -31,18 +31,22 @@ FEATURE_COLS = [
     "submission_rate",
     "late_submission_rate",
     "total_clicks_norm",
-    "active_days_norm"
+    "active_days_norm",
+    "gpa_cumulative_norm",
+    "gpa_latest_norm",
 ]
 
 FEATURE_LABELS_VI = {
     "studied_credits_norm": "Khối lượng tín chỉ đăng ký",
     "num_of_prev_attempts": "Số lần học lại trước đó",
     "attendance_rate": "Tỷ lệ điểm danh chuyên cần",
-    "avg_score_norm": "Điểm trung bình bài kiểm tra",
+    "avg_score_norm": "Điểm trung bình bài kiểm tra & LMS",
     "submission_rate": "Tỷ lệ nộp bài tập",
     "late_submission_rate": "Tỷ lệ nộp bài trễ hạn",
     "total_clicks_norm": "Tổng lượt tương tác VLE (clicks)",
     "active_days_norm": "Số ngày hoạt động trên VLE",
+    "gpa_cumulative_norm": "GPA trung bình tích lũy tất cả các kỳ",
+    "gpa_latest_norm": "GPA học kỳ gần nhất",
 }
 
 PARAM_GRIDS = {
@@ -156,12 +160,18 @@ def run_baselines(processed_dir: str = PROCESSED_DIR, tune: bool = True, random_
         json.dump(results, f, indent=2, ensure_ascii=False)
     with open(os.path.join(processed_dir, "baseline_best_params.json"), "w", encoding="utf-8") as f:
         json.dump(best_params, f, indent=2, ensure_ascii=False)
-    with open(os.path.join(processed_dir, "feature_importance.json"), "w", encoding="utf-8") as f:
-        json.dump({
-            "model": "Random Forest (GridSearchCV-tuned)",
-            "method": "Permutation importance (ROC-AUC drop) on validation split; RF impurity importance for reference",
-            "features": importance,
-        }, f, indent=2, ensure_ascii=False)
+    rf_fi_payload = {
+        "model": "Random Forest (GridSearchCV-tuned)",
+        "method": "Permutation importance (ROC-AUC drop) on validation split; RF impurity importance for reference",
+        "features": importance,
+    }
+    with open(os.path.join(processed_dir, "baseline_feature_importance.json"), "w", encoding="utf-8") as f:
+        json.dump(rf_fi_payload, f, indent=2, ensure_ascii=False)
+    gnn_ckpt = os.path.abspath(os.path.join(processed_dir, "..", "..", "models", "best_hgt_model.pt"))
+    fi_path = os.path.join(processed_dir, "feature_importance.json")
+    if not os.path.exists(gnn_ckpt) and not os.path.exists(fi_path):
+        with open(fi_path, "w", encoding="utf-8") as f:
+            json.dump(rf_fi_payload, f, indent=2, ensure_ascii=False)
 
     print("\n=== GLOBAL FEATURE IMPORTANCE (Random Forest, permutation on VAL) ===")
     for it in importance:

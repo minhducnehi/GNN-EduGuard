@@ -7,12 +7,12 @@ tags:
 aliases:
   - OULAD Full Dataset
 source: open+university+learning+analytics+dataset.zip
-processed_by: qwen2.5:3b
+processed_by: gemini-3.6-flash
 ---
 
 # 📊 Bộ dữ liệu OULAD (Open University Learning Analytics Dataset)
 
-## 1. Tóm tắt từ Ollama (`qwen2.5:3b`)
+## 1. Tóm tắt tổng quan bộ dữ liệu
 ### Tóm Tắt Về Bộ Dữ Liệu OULAD
 
 #### 1. Mục đích

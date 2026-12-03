@@ -1,0 +1,89 @@
+@{
+    var isStudent = User.IsInRole("Student");
+    var hasProfile = ViewData["AdvisorStudentId"] != null;
+    var userDisplayName = User.Identity?.Name ?? "bạn";
+}
+<button class="eg-chat-launch" id="advisorOpen" type="button" aria-haspopup="dialog" aria-controls="advisorDialog">
+    <span class="eg-chat-launch-pulse" aria-hidden="true"></span>
+    <i class="ph-fill ph-sparkle" aria-hidden="true"></i>
+    <span>Cố vấn AI</span>
+</button>
+
+<dialog id="advisorDialog"
+        class="eg-chat"
+        aria-labelledby="advisorTitle"
+        data-context="@ViewData["AdvisorContext"]"
+        data-student="@ViewData["AdvisorStudentId"]"
+        data-role="@(isStudent ? "Student" : "Staff")"
+        data-username="@userDisplayName">
+    <header class="eg-chat-header">
+        <div class="eg-chat-brand">
+            <div class="eg-chat-avatar-lg" aria-hidden="true">
+                <i class="ph-duotone ph-robot"></i>
+            </div>
+            <div>
+                <strong id="advisorTitle">Cố vấn học tập AI</strong>
+                <small class="eg-chat-status">
+                    <span class="eg-status-dot" aria-hidden="true"></span>
+                    @(hasProfile ? "Đang phân tích hồ sơ đang xem" : "Trực tuyến · Dữ liệu lớp & Quy chế")
+                </small>
+            </div>
+        </div>
+        <div class="eg-chat-header-actions">
+            <button type="button" class="eg-chat-icon-btn" id="advisorClear" title="Làm mới cuộc trò chuyện" aria-label="Làm mới cuộc trò chuyện">
+                <i class="ph-bold ph-arrows-clockwise"></i>
+            </button>
+            <button type="button" class="eg-chat-icon-btn" id="advisorClose" title="Đóng cửa sổ" aria-label="Đóng trò chuyện">
+                <i class="ph-bold ph-x"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="eg-dialog-body" id="advisorBody">
+        <div class="eg-questions-wrap">
+            <div class="eg-questions-label">
+                <i class="ph-fill ph-lightning"></i> Gợi ý hỏi nhanh
+            </div>
+            <div class="eg-questions">
+                @if (hasProfile)
+                {
+                    <button type="button" data-route="@(isStudent ? "chat" : "plan")">
+                        @(isStudent ? "Tôi nên cải thiện điều gì trước?" : "Lập kế hoạch can thiệp cho hồ sơ này")
+                    </button>
+                    <button type="button">
+                        @(isStudent ? "Tôi đã vắng bao nhiêu buổi?" : "Tỷ lệ chuyên cần hiện tại là bao nhiêu?")
+                    </button>
+                    <button type="button">
+                        @(isStudent ? "Tỷ lệ chuyên cần của tôi được tính thế nào?" : "Các mức nguy cơ khác nhau thế nào?")
+                    </button>
+                }
+                else
+                {
+                    @if (!isStudent)
+                    {
+                        <button type="button">Lớp phụ trách có những sinh viên nào nguy cơ cao?</button>
+                        <button type="button">Sinh viên nào đang thiếu nhiều bài tập nhất?</button>
+                    }
+                    <button type="button">Tỷ lệ chuyên cần được tính thế nào?</button>
+                    <button type="button">Các mức nguy cơ khác nhau thế nào?</button>
+                }
+            </div>
+        </div>
+
+        <div id="advisorLog" role="log" aria-live="polite" aria-label="Nội dung trao đổi"></div>
+    </div>
+
+    <form id="advisorForm" class="eg-chat-composer">
+        <label class="visually-hidden" for="advisorInput">Câu hỏi của bạn</label>
+        <input class="eg-chat-input"
+               id="advisorInput"
+               placeholder="Nhập câu hỏi về sinh viên, chuyên cần, quy chế..."
+               required
+               autocomplete="off" />
+        <button class="eg-chat-send" type="submit" id="advisorSubmit" aria-label="Gửi tin nhắn">
+            <i class="ph-fill ph-paper-plane-right"></i>
+            <span>Gửi</span>
+        </button>
+    </form>
+</dialog>
+<script src="~/js/advisor.js" asp-append-version="true" defer></script>
